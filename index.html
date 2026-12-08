@@ -1,0 +1,2488 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lembar Kerja Kelompok - Proyek Design Thinking PAI</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Plus Jakarta Sans -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- html2pdf.js untuk Direct PDF Download -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            blue: '#1D4ED8',
+                            blueLight: '#EFF6FF',
+                            blueMid: '#3B82F6',
+                            orange: '#EA580C',
+                            amber: '#F59E0B',
+                            amberLight: '#FFFBEB',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F8FAFC;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+
+        /* Smooth Accordion Transition */
+        .accordion-content {
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .accordion-content.open {
+            max-height: 1500px;
+            opacity: 1;
+        }
+
+        /* Print Stylesheet for Clean PDF Export */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 14mm 14mm 14mm 14mm;
+            }
+
+            html, body {
+                background: #FFFFFF !important;
+                color: #0F172A !important;
+                font-size: 10.5pt !important;
+                line-height: 1.5 !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            /* Sembunyikan seluruh elemen UI non-cetak */
+            .no-print,
+            header,
+            nav,
+            button,
+            #toast,
+            #reset-modal,
+            #va-wrapper,
+            #step-0,
+            #step-1,
+            #step-2,
+            #step-3,
+            #step-4 {
+                display: none !important;
+            }
+
+            main {
+                max-width: 100% !important;
+                width: 100% !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            #step-5 {
+                display: block !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            #final-report-preview {
+                display: block !important;
+                width: 100% !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                border: none !important;
+                box-shadow: none !important;
+            }
+
+            /* Alirkan seluruh grid laporan menjadi satu kolom rapi */
+            #final-report-preview .grid {
+                display: flex !important;
+                flex-direction: column !important;
+                gap: 0.65rem !important;
+            }
+
+            #final-report-preview .grid > div {
+                width: 100% !important;
+            }
+
+            /* Cegah elemen kartu, kotak ringkasan, dan judul terpotong antar halaman */
+            #final-report-preview > div,
+            #final-report-preview .p-3,
+            #final-report-preview .p-4,
+            #final-report-preview .rounded-lg,
+            #final-report-preview .rounded-xl,
+            #final-report-preview li {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            h1, h2, h3, h4 {
+                break-after: avoid !important;
+                page-break-after: avoid !important;
+            }
+
+            /* Atur tabel agar utuh dan tidak terpotong di antara halaman */
+            #final-report-preview .overflow-x-auto {
+                overflow: visible !important;
+            }
+
+            #final-report-preview table {
+                width: 100% !important;
+                border-collapse: collapse !important;
+                table-layout: fixed !important;
+                break-inside: auto !important;
+            }
+
+            #final-report-preview thead {
+                display: table-header-group !important;
+            }
+
+            #final-report-preview tr {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+            }
+
+            #final-report-preview th,
+            #final-report-preview td {
+                word-wrap: break-word !important;
+                overflow-wrap: break-word !important;
+                border: 1px solid #94A3B8 !important;
+                padding: 6pt 8pt !important;
+                vertical-align: top !important;
+            }
+
+            /* Pastikan warna latar belakang aksen tetap tercetak jelas */
+            * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+
+            .print-shadow-none {
+                box-shadow: none !important;
+                border: none !important;
+            }
+
+            .page-break {
+                page-break-before: always;
+                break-before: page;
+            }
+        }
+
+        /* ==================== RESPONSIVE MOBILE ADAPTIVE CSS ==================== */
+        html, body {
+            max-width: 100%;
+            overflow-x: hidden;
+        }
+
+        @media (max-width: 767px) {
+            /* 1. Header Adaptif pada Layar Kecil */
+            header > div:first-child {
+                height: auto !important;
+                padding-top: 0.65rem;
+                padding-bottom: 0.65rem;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+
+            header > div:first-child > div:last-child {
+                width: 100%;
+                justify-content: space-between;
+                flex-wrap: wrap;
+                gap: 0.4rem;
+            }
+
+            header > div:first-child > div:last-child > div:first-child {
+                flex: 1 1 auto;
+                min-width: 0;
+            }
+
+            #room-code-input {
+                width: 100% !important;
+                min-width: 0;
+            }
+
+            /* 2. Stepper Navigation Adaptif (Grid 3 Kolom di Seluler, Tanpa Geser Samping) */
+            nav[aria-label="Tahapan Proyek"] > div {
+                overflow-x: visible !important;
+                padding: 0.5rem !important;
+            }
+
+            #stepper-list {
+                display: grid !important;
+                grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+                min-width: 0 !important;
+                width: 100% !important;
+                gap: 0.35rem !important;
+            }
+
+            #stepper-list > li {
+                min-width: 0;
+            }
+
+            #stepper-list button {
+                padding: 0.45rem 0.4rem !important;
+                gap: 0.35rem !important;
+                flex-direction: column;
+                align-items: center !important;
+                text-align: center !important;
+            }
+
+            #stepper-list button > div {
+                width: 100%;
+            }
+
+            /* 3. Form Anggota Kelompok Adaptif (Flex Wrap) */
+            #members-container > div {
+                flex-wrap: wrap;
+                background-color: #F8FAFC;
+                padding: 0.65rem;
+                border-radius: 0.75rem;
+                border: 1px solid #E2E8F0;
+            }
+
+            #members-container > div > input:nth-of-type(1) {
+                width: calc(100% - 2rem) !important;
+                flex: 1 1 auto;
+            }
+
+            #members-container > div > input:nth-of-type(2) {
+                width: 100% !important;
+                flex: 1 1 100%;
+                margin-left: 1.75rem;
+            }
+
+            /* 4. Transformasi Tabel Input (Observasi & Alternatif Ide) Menjadi Kartu Grid Responsif */
+            #step-2 .overflow-x-auto,
+            #step-4 .overflow-x-auto {
+                overflow-x: visible !important;
+                border: none !important;
+                background: transparent !important;
+            }
+
+            #step-2 table,
+            #step-4 table {
+                display: block !important;
+                min-width: 0 !important;
+                width: 100% !important;
+            }
+
+            #step-2 table thead,
+            #step-4 table thead {
+                display: none !important;
+            }
+
+            #observations-container,
+            #ideas-container {
+                display: grid !important;
+                grid-template-columns: minmax(0, 1fr) !important;
+                gap: 0.85rem !important;
+                background: transparent !important;
+            }
+
+            #observations-container > tr,
+            #ideas-container > tr {
+                display: flex !important;
+                flex-direction: column !important;
+                background: #F8FAFC !important;
+                border: 1px solid #CBD5E1 !important;
+                border-radius: 0.875rem !important;
+                padding: 0.75rem !important;
+                position: relative;
+            }
+
+            #observations-container > tr > td,
+            #ideas-container > tr > td {
+                display: block !important;
+                width: 100% !important;
+                padding: 0.35rem 0 !important;
+                text-align: left !important;
+            }
+
+            /* Nomor Baris sebagai Badge di Pojok Kiri Atas Kartu */
+            #observations-container > tr > td:first-child,
+            #ideas-container > tr > td:first-child {
+                padding-top: 0 !important;
+                padding-bottom: 0.4rem !important;
+                font-size: 0.75rem !important;
+                color: #1D4ED8 !important;
+            }
+
+            #observations-container > tr > td:first-child::before {
+                content: "Temuan Observasi #";
+            }
+
+            #ideas-container > tr > td:first-child::before {
+                content: "Alternatif Ide #";
+            }
+
+            /* Label Kolom Otomatis pada Setiap Textarea di Seluler */
+            #observations-container > tr > td:nth-child(2)::before {
+                content: "Fakta / Temuan Observasi";
+                display: block;
+                font-size: 0.72rem;
+                font-weight: 700;
+                color: #334155;
+                margin-bottom: 0.25rem;
+            }
+
+            #observations-container > tr > td:nth-child(3)::before {
+                content: "Kebutuhan yang Teridentifikasi";
+                display: block;
+                font-size: 0.72rem;
+                font-weight: 700;
+                color: #334155;
+                margin-bottom: 0.25rem;
+            }
+
+            #observations-container > tr > td:nth-child(4)::before {
+                content: "Permasalahan yang Muncul";
+                display: block;
+                font-size: 0.72rem;
+                font-weight: 700;
+                color: #334155;
+                margin-bottom: 0.25rem;
+            }
+
+            #ideas-container > tr > td:nth-child(2)::before {
+                content: "Nama / Bentuk Alternatif Ide";
+                display: block;
+                font-size: 0.72rem;
+                font-weight: 700;
+                color: #334155;
+                margin-bottom: 0.25rem;
+            }
+
+            #ideas-container > tr > td:nth-child(3)::before {
+                content: "Deskripsi Cara Kerja Solusi";
+                display: block;
+                font-size: 0.72rem;
+                font-weight: 700;
+                color: #334155;
+                margin-bottom: 0.25rem;
+            }
+
+            #ideas-container > tr > td:nth-child(4)::before {
+                content: "Aspek Masalah yang Dijawab";
+                display: block;
+                font-size: 0.72rem;
+                font-weight: 700;
+                color: #334155;
+                margin-bottom: 0.25rem;
+            }
+
+            /* Tombol Hapus Baris di Pojok Kanan Atas Kartu */
+            #observations-container > tr > td:last-child,
+            #ideas-container > tr > td:last-child {
+                position: absolute;
+                top: 0.55rem;
+                right: 0.65rem;
+                width: auto !important;
+                padding: 0 !important;
+            }
+
+            /* 5. Tabel Pratinjau Laporan Akhir (Step 5) Agar Tidak Terpotong di Layar HP */
+            body:not(.generating-pdf) #final-report-preview {
+                padding: 1.15rem !important;
+                overflow-wrap: break-word;
+                word-break: break-word;
+            }
+
+            body:not(.generating-pdf) #final-report-preview table,
+            body:not(.generating-pdf) #final-report-preview thead,
+            body:not(.generating-pdf) #final-report-preview tbody,
+            body:not(.generating-pdf) #final-report-preview tr,
+            body:not(.generating-pdf) #final-report-preview td {
+                display: block !important;
+                width: 100% !important;
+            }
+
+            body:not(.generating-pdf) #final-report-preview thead {
+                display: none !important;
+            }
+
+            body:not(.generating-pdf) #final-report-preview tbody tr {
+                margin-bottom: 0.65rem;
+                border: 1px solid #CBD5E1;
+                border-radius: 0.5rem;
+                overflow: hidden;
+            }
+
+            body:not(.generating-pdf) #final-report-preview tbody td {
+                border: none !important;
+                border-bottom: 1px solid #E2E8F0 !important;
+                text-align: left !important;
+                padding: 0.5rem 0.65rem !important;
+            }
+
+            body:not(.generating-pdf) #final-report-preview tbody td:last-child {
+                border-bottom: none !important;
+            }
+
+            /* 6. Pop-up Asisten Virtual & Tombol Navigasi Bawah */
+            #va-wrapper {
+                left: 0.75rem !important;
+                right: 0.75rem !important;
+                bottom: 0.75rem !important;
+            }
+
+            #va-popup {
+                width: 100% !important;
+            }
+        }
+
+        /* Mode Render PDF A4 Konsisten di Semua Ukuran Layar */
+        body.generating-pdf #final-report-preview {
+            width: 794px !important;
+            max-width: 794px !important;
+            padding: 28px !important;
+            background: #FFFFFF !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print shadow-sm">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-700 to-blue-500 flex items-center justify-center text-white shadow-md shadow-blue-500/20">
+                    <i data-lucide="compass" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-amber-600 block">Pendidikan Agama Islam</span>
+                    <h1 class="font-display font-bold text-slate-900 text-base sm:text-lg leading-tight">Project Worksheet: Design Thinking</h1>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <!-- Cloud Room Sync Controls -->
+                <div class="flex items-center gap-1.5 bg-blue-50 border border-blue-200 px-2.5 py-1 rounded-xl" role="region" aria-label="Sinkronisasi Ruang Kelompok">
+                    <i data-lucide="cloud" id="cloud-icon" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                    <input type="text" id="room-code-input" aria-label="Kode Kelompok untuk sinkronisasi cloud" placeholder="Kode Kelompok..." maxlength="24" onkeydown="if(event.key==='Enter'){event.preventDefault();connectCloudRoom();}" class="w-28 sm:w-36 bg-transparent text-xs font-bold text-blue-950 placeholder-blue-400 outline-none uppercase" title="Masukkan kode kelompok yang sama untuk kolaborasi lintas perangkat">
+                    <button type="button" id="btn-join-room" onclick="connectCloudRoom()" class="text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white px-2.5 py-1 rounded-lg transition-colors shrink-0">
+                        Hubungkan
+                    </button>
+                </div>
+
+                <!-- Auto-save Status Indicator -->
+                <div id="save-status" aria-live="polite" class="flex items-center gap-1.5 text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200 transition-all">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                    <span id="save-status-text">Lokal Aktif</span>
+                </div>
+
+                <!-- Offline JSON Backup & Restore Controls (GitHub Pages Friendly) -->
+                <div class="flex items-center gap-1 bg-slate-100 border border-slate-200 p-1 rounded-xl" role="group" aria-label="Cadangan File Proyek">
+                    <button type="button" onclick="exportProjectJSON()" aria-label="Simpan cadangan file proyek JSON" class="text-xs font-semibold text-slate-700 hover:text-blue-700 hover:bg-white px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1" title="Unduh file cadangan proyek (.json) untuk disimpan atau dibagikan ke teman kelompok">
+                        <i data-lucide="download-cloud" class="w-3.5 h-3.5 text-blue-600"></i>
+                        <span class="hidden md:inline">Simpan File</span>
+                    </button>
+                    <button type="button" onclick="triggerImportJSON()" aria-label="Muat file proyek JSON" class="text-xs font-semibold text-slate-700 hover:text-amber-700 hover:bg-white px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1" title="Buka kembali file proyek (.json) yang pernah disimpan">
+                        <i data-lucide="upload-cloud" class="w-3.5 h-3.5 text-amber-600"></i>
+                        <span class="hidden md:inline">Muat File</span>
+                    </button>
+                    <input type="file" id="json-file-input" accept=".json,application/json" class="hidden" onchange="handleImportJSON(event)">
+                </div>
+                
+                <!-- Reset Button -->
+                <button type="button" onclick="openResetModal()" aria-label="Reset semua data lembar kerja" class="text-xs font-medium text-slate-600 hover:text-red-600 px-3 py-1.5 rounded-lg hover:bg-red-50 transition-colors flex items-center gap-1.5" title="Reset semua isian">
+                    <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                    <span class="hidden lg:inline">Reset Data</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Progress Bar -->
+        <div class="w-full bg-slate-100 h-1.5">
+            <div id="progress-bar" class="bg-gradient-to-r from-blue-600 via-blue-500 to-amber-500 h-1.5 transition-all duration-500" style="width: 16.6%;"></div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- Stepper Navigation -->
+        <nav aria-label="Tahapan Proyek" class="mb-8 no-print">
+            <div class="bg-white p-3 sm:p-4 rounded-2xl border border-slate-200 shadow-sm overflow-x-auto">
+                <ol id="stepper-list" class="flex items-center justify-between min-w-[640px] gap-2">
+                    <!-- Step buttons injected via JS -->
+                </ol>
+            </div>
+        </nav>
+
+        <!-- Dynamic Step Content Area -->
+        <div id="wizard-container">
+
+            <!-- ==================== STEP 0: IDENTITAS & TUJUAN ==================== -->
+            <section id="step-0" class="step-section space-y-6">
+                <!-- Hero Banner -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-64 h-64 bg-gradient-to-bl from-blue-50 via-amber-50/40 to-transparent rounded-bl-full -z-0 pointer-events-none"></div>
+                    <div class="relative z-10">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-semibold mb-4">
+                            <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-600"></i>
+                            <span>Alur: Observasi → Temuan → Insight → Define → Ideate → Prototype → Test</span>
+                        </div>
+                        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-3">
+                            Panduan Aktivitas Kelompok Proyek PAI
+                        </h2>
+                        <p class="text-slate-600 max-w-3xl leading-relaxed text-sm sm:text-base">
+                            Selamat datang di lembar kerja digital kolaboratif. Gunakan panduan bertahap ini untuk mengolah hasil observasi lapangan, memahami konsep Design Thinking, merumuskan masalah utama, dan merancang solusi yang relevan dengan nilai-nilai Pendidikan Agama Islam.
+                        </p>
+
+                        <!-- Tujuan Kegiatan Accordion -->
+                        <div class="mt-6 border border-blue-100 rounded-xl bg-blue-50/50 overflow-hidden">
+                            <button type="button" onclick="toggleAccordion('acc-tujuan')" class="w-full px-4 py-3 flex items-center justify-between text-left font-semibold text-blue-900 text-sm hover:bg-blue-50 transition-colors">
+                                <span class="flex items-center gap-2">
+                                    <i data-lucide="target" class="w-4 h-4 text-blue-600"></i>
+                                    Lihat Tujuan & Ketentuan Kerja Kelompok
+                                </span>
+                                <i data-lucide="chevron-down" id="icon-acc-tujuan" class="w-4 h-4 text-blue-600 transition-transform"></i>
+                            </button>
+                            <div id="acc-tujuan" class="accordion-content px-4 pb-4 text-sm text-slate-700 space-y-3">
+                                <div class="pt-2 border-t border-blue-100 grid md:grid-cols-2 gap-4">
+                                    <div>
+                                        <h4 class="font-semibold text-slate-900 mb-1.5">Tujuan Kegiatan:</h4>
+                                        <ul class="list-disc pl-5 space-y-1 text-slate-600 text-xs sm:text-sm">
+                                            <li>Memahami konsep, prinsip, dan tahapan Design Thinking dari sumber kredibel.</li>
+                                            <li>Menganalisis hasil observasi menjadi fakta, kebutuhan, dan permasalahan.</li>
+                                            <li>Mengidentifikasi persoalan utama berdasarkan bukti lapangan.</li>
+                                            <li>Merumuskan <em>Problem Statement</em> secara jelas dan terarah.</li>
+                                            <li>Mengembangkan alternatif solusi relevan dengan tema & perspektif PAI.</li>
+                                        </ul>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-semibold text-slate-900 mb-1.5">Prinsip & Ketentuan Kerja:</h4>
+                                        <ul class="list-disc pl-5 space-y-1 text-slate-600 text-xs sm:text-sm">
+                                            <li>Seluruh anggota kelompok wajib terlibat aktif dalam diskusi.</li>
+                                            <li>Keputusan harus berbasis data observasi, <strong>hindari asumsi pribadi</strong>.</li>
+                                            <li>Tetap menggunakan tema proyek yang telah disetujui dosen.</li>
+                                            <li>Data yang Anda ketik di sini tersimpan otomatis di browser perangkat ini.</li>
+                                        </ul>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Form Identitas Kelompok -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-6">
+                    <div class="flex items-center gap-2.5 border-b border-slate-100 pb-4">
+                        <div class="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm">0</div>
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-900">Identitas Kelompok & Tema Proyek</h3>
+                            <p class="text-xs text-slate-500">Lengkapi data kelompok sebelum memulai aktivitas diskusi.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Nama / Nomor Kelompok <span class="text-orange-500">*</span></label>
+                            <input type="text" data-field="groupName" placeholder="Contoh: Kelompok 3 - Kelas PAI B" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition-all text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Program Studi / Kelas</label>
+                            <input type="text" data-field="className" placeholder="Contoh: Teknik Informatika / Kelas A" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition-all text-sm">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1.5">Tema Proyek yang Telah Ditentukan <span class="text-orange-500">*</span></label>
+                        <input type="text" data-field="projectTheme" placeholder="Tuliskan tema proyek kelompok Anda..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none transition-all text-sm">
+                        <p class="mt-1.5 text-xs text-amber-700 bg-amber-50 px-3 py-1.5 rounded-lg inline-flex items-center gap-1.5">
+                            <i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-amber-600 shrink-0"></i>
+                            <span>Catatan: Tidak diperkenankan mengganti tema tanpa diskusi dan persetujuan dosen.</span>
+                        </p>
+                    </div>
+
+                    <!-- Anggota Kelompok Dinamis -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <label class="block text-sm font-semibold text-slate-700">Daftar Anggota Kelompok (NIM & Nama Lengkap)</label>
+                            <button type="button" onclick="addMemberRow()" class="text-xs font-semibold text-blue-700 hover:text-blue-800 bg-blue-50 hover:bg-blue-100 px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1">
+                                <i data-lucide="user-plus" class="w-3.5 h-3.5"></i> Tambah Anggota
+                            </button>
+                        </div>
+                        <div id="members-container" class="space-y-2.5">
+                            <!-- Rows injected via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== STEP 1: AKTIVITAS 1 — EXPLORE ==================== -->
+            <section id="step-1" class="step-section hidden space-y-6">
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+                        <div class="flex items-center gap-3">
+                            <span class="px-3 py-1 rounded-lg bg-blue-600 text-white font-bold text-xs tracking-wide">AKTIVITAS 1</span>
+                            <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-900">EXPLORE: Memahami Konsep Design Thinking</h2>
+                        </div>
+                        <span class="text-xs font-medium text-amber-700 bg-amber-100 px-3 py-1 rounded-full">Output: Ringkasan + Min. 2 Referensi</span>
+                    </div>
+
+                    <!-- Panduan Pertanyaan Pemantik -->
+                    <div class="mb-6 bg-amber-50/70 border border-amber-200 rounded-xl p-4">
+                        <div class="flex items-start gap-3">
+                            <div class="p-2 bg-amber-100 text-amber-700 rounded-lg shrink-0 mt-0.5">
+                                <i data-lucide="lightbulb" class="w-5 h-5"></i>
+                            </div>
+                            <div class="text-sm text-slate-700">
+                                <h4 class="font-bold text-slate-900 mb-1">Instruksi Diskusi & Pencarian Informasi:</h4>
+                                <p class="text-xs sm:text-sm text-slate-600 mb-2">
+                                    Cari minimal <strong>2 sumber referensi kredibel</strong> (buku, jurnal ilmiah, artikel akademik, atau institusi seperti IDEO / Stanford d.school). <strong>Jangan hanya menyalin definisi!</strong> Diskusikan dan tuliskan dengan bahasa pemahaman kelompok Anda sendiri.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Form 6 Komponen Hasil Diskusi -->
+                    <div class="space-y-5">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                                <label class="block text-sm font-bold text-blue-950 mb-1">1. Pengertian Design Thinking</label>
+                                <p class="text-xs text-slate-500 mb-2">Apa yang dimaksud dengan Design Thinking menurut pemahaman kelompok?</p>
+                                <textarea rows="4" data-field="explore_pengertian" placeholder="Tuliskan hasil diskusi kelompok..." class="w-full p-3 rounded-lg bg-white border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-sm"></textarea>
+                            </div>
+
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                                <label class="block text-sm font-bold text-blue-950 mb-1">2. Prinsip-Prinsip Utama</label>
+                                <p class="text-xs text-slate-500 mb-2">Apa saja prinsip utama dalam pendekatan Design Thinking?</p>
+                                <textarea rows="4" data-field="explore_prinsip" placeholder="Contoh: Empati, kolaborasi, iterasi, berorientasi pada aksi..." class="w-full p-3 rounded-lg bg-white border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-sm"></textarea>
+                            </div>
+
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                                <label class="block text-sm font-bold text-blue-950 mb-1">3. Pendekatan Human-Centered Design</label>
+                                <p class="text-xs text-slate-500 mb-2">Mengapa Design Thinking menggunakan pendekatan yang berpusat pada manusia?</p>
+                                <textarea rows="4" data-field="explore_hcd" placeholder="Jelaskan alasan pentingnya menempatkan manusia/pengguna sebagai pusat..." class="w-full p-3 rounded-lg bg-white border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-sm"></textarea>
+                            </div>
+
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                                <label class="block text-sm font-bold text-blue-950 mb-1">4. Lima Tahapan Design Thinking</label>
+                                <p class="text-xs text-slate-500 mb-2">Sebutkan secara berurutan lima tahapan dalam Design Thinking.</p>
+                                <textarea rows="4" data-field="explore_lima_tahap" placeholder="1. Empathize, 2. Define, 3. Ideate, 4. Prototype, 5. Test..." class="w-full p-3 rounded-lg bg-white border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-sm"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200/80">
+                            <label class="block text-sm font-bold text-blue-950 mb-1">5. Penjelasan Tujuan & Aktivitas Utama Setiap Tahapan</label>
+                            <p class="text-xs text-slate-500 mb-2">Uraikan secara ringkas tujuan dan aktivitas utama pada masing-masing dari 5 tahapan tersebut.</p>
+                            <textarea rows="5" data-field="explore_penjelasan_tahap" placeholder="Uraikan tujuan dan aktivitas dari tahap Empathize hingga Test..." class="w-full p-3 rounded-lg bg-white border border-slate-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-sm"></textarea>
+                        </div>
+
+                        <div class="bg-blue-50/50 p-4 rounded-xl border border-blue-200">
+                            <label class="block text-sm font-bold text-blue-950 mb-1">6. Relevansi dengan Tema Proyek Kelompok</label>
+                            <p class="text-xs text-slate-600 mb-2">Bagaimana Design Thinking dapat digunakan untuk menyelesaikan permasalahan sesuai tema proyek kelompok Anda?</p>
+                            <textarea rows="4" data-field="explore_relevansi" placeholder="Hubungkan metode Design Thinking dengan tema proyek PAI kelompok Anda..." class="w-full p-3 rounded-lg bg-white border border-blue-300 focus:border-blue-600 focus:ring-2 focus:ring-blue-100 outline-none text-sm"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Sumber Referensi Kredibel (Minimal 2) -->
+                    <div class="mt-8 pt-6 border-t border-slate-200">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="font-display font-bold text-base text-slate-900 flex items-center gap-2">
+                                    <i data-lucide="book-open" class="w-4 h-4 text-blue-600"></i>
+                                    Sumber Referensi Kredibel <span class="text-xs font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md border border-orange-200">Minimal 2 Sumber</span>
+                                </h3>
+                                <p class="text-xs text-slate-500">Cantumkan identitas sumber (penulis, tahun, judul/penerbit) beserta tautan yang dapat diakses.</p>
+                            </div>
+                            <button type="button" onclick="addReferenceRow()" class="text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-xl shadow-sm transition-colors flex items-center gap-1.5">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Referensi
+                            </button>
+                        </div>
+                        <div id="references-container" class="space-y-3">
+                            <!-- Reference rows injected via JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== STEP 2: AKTIVITAS 2 — ANALYZE ==================== -->
+            <section id="step-2" class="step-section hidden space-y-6">
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+                        <div class="flex items-center gap-3">
+                            <span class="px-3 py-1 rounded-lg bg-blue-600 text-white font-bold text-xs tracking-wide">AKTIVITAS 2</span>
+                            <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-900">ANALYZE: Menganalisis Hasil Observasi</h2>
+                        </div>
+                        <span class="text-xs font-medium text-amber-700 bg-amber-100 px-3 py-1 rounded-full">Output: Tabel Analisis & Perumusan Insight</span>
+                    </div>
+
+                    <!-- Panduan 4 Langkah Analisis (Accordion) -->
+                    <div class="mb-6 border border-amber-200 rounded-xl bg-amber-50/60 overflow-hidden">
+                        <button type="button" onclick="toggleAccordion('acc-analyze')" class="w-full px-4 py-3 flex items-center justify-between text-left font-semibold text-amber-900 text-sm hover:bg-amber-100/50 transition-colors">
+                            <span class="flex items-center gap-2">
+                                <i data-lucide="search-check" class="w-4 h-4 text-amber-600"></i>
+                                Panduan 4 Langkah Mengolah Data Observasi (Klik untuk melihat pertanyaan pemantik)
+                            </span>
+                            <i data-lucide="chevron-down" id="icon-acc-analyze" class="w-4 h-4 text-amber-600 transition-transform"></i>
+                        </button>
+                        <div id="acc-analyze" class="accordion-content px-4 pb-4 text-xs sm:text-sm text-slate-700">
+                            <div class="pt-3 border-t border-amber-200/70 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                                <div class="bg-white p-3 rounded-lg border border-amber-100">
+                                    <span class="font-bold text-blue-700 block mb-1">Langkah 1: Identifikasi Temuan</span>
+                                    <p class="text-xs text-slate-600">Buka catatan wawancara/observasi. Apa fakta & fenomena yang muncul? Apa kesamaan/perbedaan pengalaman responden?</p>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-amber-100">
+                                    <span class="font-bold text-blue-700 block mb-1">Langkah 2: Kelompokkan Temuan</span>
+                                    <p class="text-xs text-slate-600">Kelompokkan berdasarkan kebiasaan/perilaku, masalah yang dialami, faktor penyebab, serta dampaknya.</p>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-amber-100">
+                                    <span class="font-bold text-blue-700 block mb-1">Langkah 3: Kebutuhan & Masalah</span>
+                                    <p class="text-xs text-slate-600">Apa kesulitan objek observasi? Kebutuhan apa yang belum terpenuhi? Siapa yang paling terdampak?</p>
+                                </div>
+                                <div class="bg-white p-3 rounded-lg border border-amber-100">
+                                    <span class="font-bold text-blue-700 block mb-1">Langkah 4: Temukan Insight</span>
+                                    <p class="text-xs text-slate-600">Apa hal penting yang sebenarnya terjadi di balik perilaku responden? Adakah kebutuhan tersembunyi?</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tabel Analisis Hasil Observasi -->
+                    <div class="mb-8">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="font-display font-bold text-base text-slate-900">A. Tabel Analisis Hasil Observasi</h3>
+                                <p class="text-xs text-slate-500">Olah fakta lapangan menjadi identifikasi kebutuhan dan permasalahan yang nyata.</p>
+                            </div>
+                            <button type="button" onclick="addObservationRow()" class="text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-xl shadow-sm transition-colors flex items-center gap-1.5">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Baris Temuan
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-left border-collapse min-w-[650px]">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-3 px-3 w-12 text-center">No</th>
+                                        <th class="py-3 px-3">Fakta / Temuan Observasi</th>
+                                        <th class="py-3 px-3">Kebutuhan yang Teridentifikasi</th>
+                                        <th class="py-3 px-3">Permasalahan yang Muncul</th>
+                                        <th class="py-3 px-2 w-12 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="observations-container" class="divide-y divide-slate-200 bg-white text-sm">
+                                    <!-- Rows injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Format Perumusan Insight -->
+                    <div class="pt-6 border-t border-slate-200">
+                        <h3 class="font-display font-bold text-base text-slate-900 mb-1">B. Perumusan Insight & Perspektif Nilai Islam</h3>
+                        <p class="text-xs text-slate-500 mb-4">Sintesis pemahaman mendalam dari seluruh temuan observasi Anda.</p>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <label class="block text-sm font-bold text-slate-800 mb-1">Temuan Utama</label>
+                                <textarea rows="3" data-field="insight_temuan" placeholder="Ringkasan temuan paling menonjol dari lapangan..." class="w-full p-3 rounded-lg bg-white border border-slate-300 focus:border-blue-600 outline-none text-sm"></textarea>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <label class="block text-sm font-bold text-slate-800 mb-1">Pola yang Ditemukan</label>
+                                <textarea rows="3" data-field="insight_pola" placeholder="Kesamaan kebiasaan, kecenderungan perilaku, atau pola berulang..." class="w-full p-3 rounded-lg bg-white border border-slate-300 focus:border-blue-600 outline-none text-sm"></textarea>
+                            </div>
+                            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                <label class="block text-sm font-bold text-slate-800 mb-1">Kebutuhan Utama</label>
+                                <textarea rows="3" data-field="insight_kebutuhan" placeholder="Kebutuhan paling mendasar yang dibutuhkan kelompok sasaran..." class="w-full p-3 rounded-lg bg-white border border-slate-300 focus:border-blue-600 outline-none text-sm"></textarea>
+                            </div>
+                            <div class="bg-amber-50/60 p-4 rounded-xl border border-amber-200">
+                                <label class="block text-sm font-bold text-amber-950 mb-1 flex items-center gap-1.5">
+                                    <i data-lucide="sparkles" class="w-4 h-4 text-amber-600"></i> Insight (Pemahaman Mendalam)
+                                </label>
+                                <textarea rows="3" data-field="insight_inti" placeholder="Apa makna atau akar persoalan tersembunyi di balik fakta lapangan?" class="w-full p-3 rounded-lg bg-white border border-amber-300 focus:border-amber-500 outline-none text-sm"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 bg-blue-50/60 p-4 rounded-xl border border-blue-200">
+                            <label class="block text-sm font-bold text-blue-950 mb-1">Keterkaitan dengan Perspektif / Nilai Islam</label>
+                            <p class="text-xs text-slate-600 mb-2">Gunakan ajaran, prinsip, atau nilai Islam yang relevan dan dapat dipertanggungjawabkan (jangan memaksakan hubungan jika belum ditemukan relevansinya).</p>
+                            <textarea rows="3" data-field="insight_islam" placeholder="Analisis keterkaitan persoalan/kebutuhan tersebut dengan nilai-nilai Islam (misal: akhlak, muamalah, amanah, kepedulian sosial, dalil/prinsip syariah yang relevan)..." class="w-full p-3 rounded-lg bg-white border border-blue-300 focus:border-blue-600 outline-none text-sm"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== STEP 3: AKTIVITAS 3A — DEFINE ==================== -->
+            <section id="step-3" class="step-section hidden space-y-6">
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+                        <div class="flex items-center gap-3">
+                            <span class="px-3 py-1 rounded-lg bg-blue-600 text-white font-bold text-xs tracking-wide">AKTIVITAS 3A</span>
+                            <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-900">DEFINE: Merumuskan Masalah Prioritas</h2>
+                        </div>
+                        <span class="text-xs font-medium text-amber-700 bg-amber-100 px-3 py-1 rounded-full">Output: 1 Problem Statement Terarah</span>
+                    </div>
+
+                    <!-- Checklist Pertimbangan Masalah Prioritas -->
+                    <div class="mb-6 bg-slate-50 border border-slate-200 rounded-xl p-4 sm:p-5">
+                        <h3 class="font-bold text-sm text-slate-900 mb-2 flex items-center gap-2">
+                            <i data-lucide="check-square" class="w-4 h-4 text-blue-600"></i>
+                            Langkah 1: Validasi Pemilihan Masalah Prioritas
+                        </h3>
+                        <p class="text-xs text-slate-500 mb-3">Centang kriteria berikut untuk memastikan masalah utama yang dipilih kelompok sudah tepat:</p>
+                        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs sm:text-sm">
+                            <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-blue-400 transition-colors">
+                                <input type="checkbox" data-check="def_c1" class="mt-0.5 rounded text-blue-600 focus:ring-blue-500">
+                                <span>Didukung bukti kuat hasil observasi</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-blue-400 transition-colors">
+                                <input type="checkbox" data-check="def_c2" class="mt-0.5 rounded text-blue-600 focus:ring-blue-500">
+                                <span>Benar-benar dialami objek observasi</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-blue-400 transition-colors">
+                                <input type="checkbox" data-check="def_c3" class="mt-0.5 rounded text-blue-600 focus:ring-blue-500">
+                                <span>Memiliki dampak signifikan</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-blue-400 transition-colors">
+                                <input type="checkbox" data-check="def_c4" class="mt-0.5 rounded text-blue-600 focus:ring-blue-500">
+                                <span>Relevan dengan tema proyek PAI</span>
+                            </label>
+                            <label class="flex items-start gap-2.5 bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-blue-400 transition-colors sm:col-span-2 lg:col-span-2">
+                                <input type="checkbox" data-check="def_c5" class="mt-0.5 rounded text-blue-600 focus:ring-blue-500">
+                                <span>Memiliki peluang realistis untuk dikembangkan solusinya oleh kelompok</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Langkah 2: Komponen Perumusan & Problem Statement Builder -->
+                    <div class="space-y-5">
+                        <h3 class="font-bold text-sm text-slate-900 flex items-center gap-2">
+                            <i data-lucide="pen-tool" class="w-4 h-4 text-blue-600"></i>
+                            Langkah 2: Menyusun Komponen Problem Statement
+                        </h3>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Kelompok Sasaran (Pengguna) <span class="text-orange-500">*</span></label>
+                                <input type="text" id="ps-target" data-field="define_sasaran" oninput="updateProblemStatementPreview()" placeholder="Contoh: Mahasiswa semester awal di lingkungan kampus" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 outline-none text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Masalah Utama yang Dipilih <span class="text-orange-500">*</span></label>
+                                <input type="text" data-field="define_masalah" placeholder="Tuliskan fokus masalah utama..." class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-blue-600 outline-none text-sm">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Kebutuhan Utama Sasaran <span class="text-orange-500">*</span></label>
+                                <textarea rows="3" id="ps-need" data-field="define_kebutuhan" oninput="updateProblemStatementPreview()" placeholder="Contoh: pendampingan dan media pembelajaran praktis mengenai manajemen waktu ibadah di tengah jadwal kuliah" class="w-full p-3 rounded-xl border border-slate-300 focus:border-blue-600 outline-none text-sm"></textarea>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-700 mb-1">Alasan / Insight Pendukung <span class="text-orange-500">*</span></label>
+                                <textarea rows="3" id="ps-insight" data-field="define_insight" oninput="updateProblemStatementPreview()" placeholder="Contoh: mereka sering merasa kewalahan beradaptasi dengan ritme kampus sehingga menunda kewajiban ibadah harian" class="w-full p-3 rounded-xl border border-slate-300 focus:border-blue-600 outline-none text-sm"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Live Problem Statement Builder Card -->
+                        <div class="bg-gradient-to-r from-blue-700 to-blue-600 rounded-2xl p-5 sm:p-6 text-white shadow-md">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold uppercase tracking-wider text-amber-300 flex items-center gap-1.5">
+                                    <i data-lucide="quote" class="w-4 h-4"></i> Rumusan Problem Statement Otomatis
+                                </span>
+                                <span class="text-[11px] bg-white/15 px-2.5 py-0.5 rounded-full">Format Standar Design Thinking</span>
+                            </div>
+                            <p id="ps-preview" class="text-base sm:text-lg font-medium leading-relaxed bg-blue-900/40 p-4 rounded-xl border border-white/15">
+                                "[Kelompok Sasaran] membutuhkan [Kebutuhan] karena [Alasan atau Insight berdasarkan hasil observasi]."
+                            </p>
+                            <div class="mt-3">
+                                <label class="block text-xs text-blue-100 mb-1">Finalisasi Kalimat Problem Statement (Dapat diedit manual jika perlu penyempurnaan bahasa):</label>
+                                <textarea rows="2" id="ps-final" data-field="define_statement_final" placeholder="Kalimat Problem Statement final kelompok..." class="w-full p-3 rounded-xl bg-white text-slate-900 text-sm font-medium focus:ring-2 focus:ring-amber-400 outline-none"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== STEP 4: AKTIVITAS 3B — IDEATE ==================== -->
+            <section id="step-4" class="step-section hidden space-y-6">
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-100 pb-4 mb-6">
+                        <div class="flex items-center gap-3">
+                            <span class="px-3 py-1 rounded-lg bg-amber-500 text-white font-bold text-xs tracking-wide">AKTIVITAS 3B</span>
+                            <h2 class="font-display font-bold text-xl sm:text-2xl text-slate-900">IDEATE: Mengembangkan Ide Solusi</h2>
+                        </div>
+                        <span class="text-xs font-medium text-blue-700 bg-blue-100 px-3 py-1 rounded-full">Output: Min. 3 Alternatif + 1 Ide Terpilih</span>
+                    </div>
+
+                    <!-- Reminder Problem Statement -->
+                    <div class="mb-6 bg-blue-50 border-l-4 border-blue-600 p-4 rounded-r-xl">
+                        <span class="text-xs font-bold uppercase text-blue-700 block mb-1">Fokus Problem Statement Kelompok Anda:</span>
+                        <p id="ideate-ps-reminder" class="text-sm font-medium text-slate-800 italic">Belum diisi pada tahap Define.</p>
+                    </div>
+
+                    <!-- Pertanyaan Pemantik Brainstorming -->
+                    <div class="mb-6 bg-amber-50/70 border border-amber-200 rounded-xl p-4 text-xs sm:text-sm text-slate-700">
+                        <p class="font-bold text-amber-950 mb-1.5 flex items-center gap-1.5">
+                            <i data-lucide="zap" class="w-4 h-4 text-amber-600"></i>
+                            Pertanyaan Pemantik Brainstorming (Jangan langsung membatasi ide!):
+                        </p>
+                        <ul class="grid sm:grid-cols-2 gap-x-6 gap-y-1 list-disc pl-5 text-slate-600">
+                            <li>Bagaimana cara menyelesaikan masalah tersebut?</li>
+                            <li>Apa yang dapat memenuhi kebutuhan objek observasi?</li>
+                            <li>Adakah pendekatan atau cara baru yang bisa dicoba?</li>
+                            <li>Bagaimana solusi dikaitkan dengan nilai/prinsip Islam?</li>
+                        </ul>
+                    </div>
+
+                    <!-- Langkah 2: Tabel Alternatif Ide Solusi (Minimal 3) -->
+                    <div class="mb-8">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <div>
+                                <h3 class="font-display font-bold text-base text-slate-900">A. Alternatif Ide Solusi <span class="text-xs font-semibold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md border border-orange-200">Minimal 3 Alternatif</span></h3>
+                                <p class="text-xs text-slate-500">Bentuk solusi dapat berupa media edukasi, program kegiatan, kampanye, panduan, inovasi layanan, atau produk digital.</p>
+                            </div>
+                            <button type="button" onclick="addIdeaRow()" class="text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 px-3.5 py-2 rounded-xl shadow-sm transition-colors flex items-center gap-1.5">
+                                <i data-lucide="plus" class="w-4 h-4"></i> Tambah Alternatif Ide
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-xl border border-slate-200">
+                            <table class="w-full text-left border-collapse min-w-[650px]">
+                                <thead>
+                                    <tr class="bg-slate-100 text-slate-700 text-xs uppercase tracking-wider border-b border-slate-200">
+                                        <th class="py-3 px-3 w-12 text-center">No</th>
+                                        <th class="py-3 px-3 w-1/4">Nama / Bentuk Alternatif Ide</th>
+                                        <th class="py-3 px-3">Deskripsi Cara Kerja Solusi</th>
+                                        <th class="py-3 px-3 w-1/4">Aspek Masalah yang Dijawab</th>
+                                        <th class="py-3 px-2 w-12 text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="ideas-container" class="divide-y divide-slate-200 bg-white text-sm">
+                                    <!-- Rows injected via JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Langkah 3: Evaluasi & Keputusan Ide Terpilih -->
+                    <div class="pt-6 border-t border-slate-200">
+                        <h3 class="font-display font-bold text-base text-slate-900 mb-1">B. Keputusan Kelompok: Ide Solusi Terpilih</h3>
+                        <p class="text-xs text-slate-500 mb-4">Evaluasi kelebihan/kekurangan tiap alternatif (kesesuaian masalah, manfaat, nilai Islam, kelayakan diwujudkan, dan potensi dampak), lalu tetapkan 1 ide terbaik.</p>
+
+                        <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200 space-y-4">
+                            <div>
+                                <label class="block text-sm font-bold text-blue-950 mb-1">Ide Solusi Terpilih <span class="text-orange-500">*</span></label>
+                                <input type="text" data-field="decision_ide" placeholder="Tuliskan judul/nama ide solusi yang dipilih kelompok..." class="w-full px-4 py-2.5 rounded-xl bg-white border border-slate-300 focus:border-blue-600 outline-none text-sm font-semibold">
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-800 mb-1">Alasan Pemilihan Ide</label>
+                                    <textarea rows="3" data-field="decision_alasan" placeholder="Mengapa ide ini paling unggul dibanding alternatif lainnya?" class="w-full p-3 rounded-xl bg-white border border-slate-300 focus:border-blue-600 outline-none text-sm"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-800 mb-1">Masalah Spesifik yang Diselesaikan</label>
+                                    <textarea rows="3" data-field="decision_masalah" placeholder="Bagian persoalan mana yang langsung teratasi oleh solusi ini?" class="w-full p-3 rounded-xl bg-white border border-slate-300 focus:border-blue-600 outline-none text-sm"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-800 mb-1">Manfaat yang Diharapkan</label>
+                                    <textarea rows="3" data-field="decision_manfaat" placeholder="Dampak positif apa yang akan dirasakan kelompok sasaran?" class="w-full p-3 rounded-xl bg-white border border-slate-300 focus:border-blue-600 outline-none text-sm"></textarea>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-semibold text-slate-800 mb-1">Keterkaitan dengan Perspektif Islam</label>
+                                    <textarea rows="3" data-field="decision_islam" placeholder="Bagaimana nilai/ajaran Islam terintegrasi dalam solusi ini?" class="w-full p-3 rounded-xl bg-white border border-slate-300 focus:border-blue-600 outline-none text-sm"></textarea>
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-semibold text-slate-800 mb-1">Gambaran Awal Solusi (Konsep Prototype)</label>
+                                <textarea rows="3" data-field="decision_gambaran" placeholder="Deskripsikan bentuk awal solusi yang akan dibuat pada tahap Prototype berikutnya..." class="w-full p-3 rounded-xl bg-white border border-slate-300 focus:border-blue-600 outline-none text-sm"></textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ==================== STEP 5: REFLEKSI & PREVIEW AKHIR ==================== -->
+            <section id="step-5" class="step-section hidden space-y-8">
+                
+                <!-- Bagian Refleksi Kelompok (Non-print optional or included) -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 border border-slate-200 shadow-sm no-print">
+                    <div class="flex items-center gap-3 border-b border-slate-100 pb-4 mb-5">
+                        <span class="px-3 py-1 rounded-lg bg-amber-500 text-white font-bold text-xs tracking-wide">BAGIAN E</span>
+                        <div>
+                            <h2 class="font-display font-bold text-xl text-slate-900">Refleksi Kelompok</h2>
+                            <p class="text-xs text-slate-500">Diskusikan 5 pertanyaan refleksi berikut sebelum mengakhiri dan mencetak dokumen hasil kerja.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <label class="block text-xs font-bold text-slate-800 mb-1.5">1. Apa temuan paling penting dari hasil observasi kelompok?</label>
+                            <textarea rows="2" data-field="ref_1" class="w-full p-2.5 rounded-lg bg-white border border-slate-300 text-sm focus:border-blue-600 outline-none"></textarea>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <label class="block text-xs font-bold text-slate-800 mb-1.5">2. Apakah hasil observasi memberikan pemahaman baru yang berbeda dari asumsi awal?</label>
+                            <textarea rows="2" data-field="ref_2" class="w-full p-2.5 rounded-lg bg-white border border-slate-300 text-sm focus:border-blue-600 outline-none"></textarea>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <label class="block text-xs font-bold text-slate-800 mb-1.5">3. Mengapa masalah yang dipilih penting untuk diselesaikan?</label>
+                            <textarea rows="2" data-field="ref_3" class="w-full p-2.5 rounded-lg bg-white border border-slate-300 text-sm focus:border-blue-600 outline-none"></textarea>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                            <label class="block text-xs font-bold text-slate-800 mb-1.5">4. Apa pertimbangan utama kelompok dalam memilih ide solusi?</label>
+                            <textarea rows="2" data-field="ref_4" class="w-full p-2.5 rounded-lg bg-white border border-slate-300 text-sm focus:border-blue-600 outline-none"></textarea>
+                        </div>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 md:col-span-2">
+                            <label class="block text-xs font-bold text-slate-800 mb-1.5">5. Apa yang masih perlu dipelajari sebelum mengembangkan ide menjadi solusi nyata (Prototype)?</label>
+                            <textarea rows="2" data-field="ref_5" class="w-full p-2.5 rounded-lg bg-white border border-slate-300 text-sm focus:border-blue-600 outline-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Bar Export -->
+                <div class="bg-gradient-to-r from-slate-900 to-blue-950 rounded-2xl p-6 text-white flex flex-col sm:flex-row items-center justify-between gap-4 no-print shadow-lg">
+                    <div>
+                        <h3 class="font-display font-bold text-lg flex items-center gap-2">
+                            <i data-lucide="file-check-2" class="w-5 h-5 text-amber-400"></i>
+                            Dokumen Hasil Kerja Siap Dikumpulkan!
+                        </h3>
+                        <p class="text-xs sm:text-sm text-slate-300 mt-1">
+                            Periksa kembali ringkasan di bawah ini. Klik tombol Cetak / Simpan PDF untuk mengunduh laporan kelompok Anda.
+                        </p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-3 shrink-0">
+                        <button type="button" onclick="copyReportText()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition-colors flex items-center gap-2 border border-white/15">
+                            <i data-lucide="copy" class="w-4 h-4"></i> Salin Teks
+                        </button>
+                        <button type="button" onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white text-sm font-semibold transition-colors flex items-center gap-2 border border-white/15" title="Gunakan jika ingin mencetak lewat dialog browser">
+                            <i data-lucide="printer" class="w-4 h-4"></i> Print
+                        </button>
+                        <button type="button" id="btn-download-pdf" onclick="downloadDirectPDF()" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-sm font-bold shadow-md transition-colors flex items-center gap-2">
+                            <i data-lucide="download" class="w-4 h-4"></i>
+                            <span id="btn-download-pdf-text">Download PDF Langsung</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PRINT-READY DOCUMENT PREVIEW -->
+                <div id="final-report-preview" class="bg-white rounded-2xl p-6 sm:p-10 border border-slate-200 shadow-sm print-shadow-none space-y-8">
+                    <!-- Report Header -->
+                    <div class="border-b-2 border-blue-700 pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-blue-700">Laporan Hasil Kerja Kelompok</span>
+                            <h1 class="font-display text-2xl font-extrabold text-slate-900 mt-1">PENGEMBANGAN PROYEK PENDIDIKAN AGAMA ISLAM</h1>
+                            <p class="text-sm text-slate-600">Pendekatan Design Thinking (Explore – Analyze – Define – Ideate)</p>
+                        </div>
+                        <div class="text-xs text-slate-500 sm:text-right">
+                            <p id="rep-date"></p>
+                        </div>
+                    </div>
+
+                    <!-- Identitas Table -->
+                    <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 grid sm:grid-cols-2 gap-4 text-sm">
+                        <div>
+                            <p class="text-xs text-slate-500 uppercase font-semibold">Kelompok & Kelas</p>
+                            <p class="font-bold text-slate-900" id="rep-group">-</p>
+                            <p class="text-slate-600 text-xs" id="rep-class">-</p>
+                            <p class="text-xs text-slate-500 uppercase font-semibold mt-3">Tema Proyek</p>
+                            <p class="font-semibold text-blue-800" id="rep-theme">-</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-slate-500 uppercase font-semibold mb-1">Anggota Kelompok</p>
+                            <ul id="rep-members" class="list-disc pl-5 text-slate-700 space-y-0.5 text-xs sm:text-sm">
+                                <li>-</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Output 1: Explore -->
+                    <div class="space-y-3">
+                        <h3 class="font-display font-bold text-base text-blue-800 border-b border-slate-200 pb-1.5">1. EXPLORE — Pemahaman Konsep Design Thinking</h3>
+                        <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200/70">
+                                <strong class="block text-xs text-slate-500 uppercase">Pengertian Design Thinking</strong>
+                                <p id="rep-exp-pengertian" class="mt-1 text-slate-800 whitespace-pre-line">-</p>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200/70">
+                                <strong class="block text-xs text-slate-500 uppercase">Prinsip-Prinsip Utama</strong>
+                                <p id="rep-exp-prinsip" class="mt-1 text-slate-800 whitespace-pre-line">-</p>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200/70">
+                                <strong class="block text-xs text-slate-500 uppercase">Human-Centered Design</strong>
+                                <p id="rep-exp-hcd" class="mt-1 text-slate-800 whitespace-pre-line">-</p>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200/70">
+                                <strong class="block text-xs text-slate-500 uppercase">Lima Tahapan Design Thinking</strong>
+                                <p id="rep-exp-5tahap" class="mt-1 text-slate-800 whitespace-pre-line">-</p>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-slate-50 rounded-lg border border-slate-200/70 text-sm">
+                            <strong class="block text-xs text-slate-500 uppercase">Penjelasan Tujuan & Aktivitas Setiap Tahapan</strong>
+                            <p id="rep-exp-penjelasan" class="mt-1 text-slate-800 whitespace-pre-line">-</p>
+                        </div>
+                        <div class="p-3 bg-blue-50/50 rounded-lg border border-blue-200 text-sm">
+                            <strong class="block text-xs text-blue-700 uppercase">Relevansi dengan Tema Proyek</strong>
+                            <p id="rep-exp-relevansi" class="mt-1 text-slate-800 whitespace-pre-line">-</p>
+                        </div>
+                        <div class="text-sm">
+                            <strong class="block text-xs text-slate-600 uppercase mb-1">Referensi Kredibel:</strong>
+                            <ol id="rep-references" class="list-decimal pl-5 text-slate-700 space-y-1 text-xs sm:text-sm"></ol>
+                        </div>
+                    </div>
+
+                    <!-- Output 2 & 3: Analyze & Insight -->
+                    <div class="space-y-3 page-break">
+                        <h3 class="font-display font-bold text-base text-blue-800 border-b border-slate-200 pb-1.5">2. ANALYZE — Analisis Hasil Observasi & Perumusan Insight</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse border border-slate-300 text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100">
+                                        <th class="border border-slate-300 p-2 w-10 text-center">No</th>
+                                        <th class="border border-slate-300 p-2">Fakta / Temuan Observasi</th>
+                                        <th class="border border-slate-300 p-2">Kebutuhan</th>
+                                        <th class="border border-slate-300 p-2">Permasalahan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rep-observations"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="grid sm:grid-cols-2 gap-3 text-sm pt-2">
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                                <strong class="block text-xs text-slate-500 uppercase">Temuan Utama</strong>
+                                <p id="rep-ins-temuan" class="mt-1 text-slate-800 whitespace-pre-line">-</p>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                                <strong class="block text-xs text-slate-500 uppercase">Pola yang Ditemukan</strong>
+                                <p id="rep-ins-pola" class="mt-1 text-slate-800 whitespace-pre-line">-</p>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                                <strong class="block text-xs text-slate-500 uppercase">Kebutuhan Utama</strong>
+                                <p id="rep-ins-kebutuhan" class="mt-1 text-slate-800 whitespace-pre-line">-</p>
+                            </div>
+                            <div class="p-3 bg-amber-50 rounded-lg border border-amber-200">
+                                <strong class="block text-xs text-amber-800 uppercase">Insight Mendalam</strong>
+                                <p id="rep-ins-inti" class="mt-1 text-slate-900 font-medium whitespace-pre-line">-</p>
+                            </div>
+                        </div>
+                        <div class="p-3 bg-blue-50/50 rounded-lg border border-blue-200 text-sm">
+                            <strong class="block text-xs text-blue-700 uppercase">Keterkaitan dengan Perspektif / Nilai Islam</strong>
+                            <p id="rep-ins-islam" class="mt-1 text-slate-800 whitespace-pre-line">-</p>
+                        </div>
+                    </div>
+
+                    <!-- Output 4: Define -->
+                    <div class="space-y-3">
+                        <h3 class="font-display font-bold text-base text-blue-800 border-b border-slate-200 pb-1.5">3. DEFINE — Perumusan Masalah Prioritas</h3>
+                        <div class="grid sm:grid-cols-2 gap-3 text-sm">
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                                <strong class="block text-xs text-slate-500 uppercase">Kelompok Sasaran</strong>
+                                <p id="rep-def-sasaran" class="mt-1 text-slate-800">-</p>
+                            </div>
+                            <div class="p-3 bg-slate-50 rounded-lg border border-slate-200">
+                                <strong class="block text-xs text-slate-500 uppercase">Masalah Utama</strong>
+                                <p id="rep-def-masalah" class="mt-1 text-slate-800">-</p>
+                            </div>
+                        </div>
+                        <div class="p-4 bg-blue-50 border-l-4 border-blue-700 rounded-r-xl text-sm">
+                            <strong class="block text-xs text-blue-800 uppercase mb-1">Problem Statement:</strong>
+                            <p id="rep-def-statement" class="font-bold text-slate-900 text-base">-</p>
+                        </div>
+                    </div>
+
+                    <!-- Output 5 & 6: Ideate & Keputusan -->
+                    <div class="space-y-3 page-break">
+                        <h3 class="font-display font-bold text-base text-blue-800 border-b border-slate-200 pb-1.5">4. IDEATE — Alternatif Solusi & Keputusan Kelompok</h3>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse border border-slate-300 text-xs sm:text-sm">
+                                <thead>
+                                    <tr class="bg-slate-100">
+                                        <th class="border border-slate-300 p-2 w-10 text-center">No</th>
+                                        <th class="border border-slate-300 p-2 w-1/4">Alternatif Ide</th>
+                                        <th class="border border-slate-300 p-2">Deskripsi Solusi</th>
+                                        <th class="border border-slate-300 p-2 w-1/4">Masalah yang Dijawab</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rep-ideas"></tbody>
+                            </table>
+                        </div>
+
+                        <div class="mt-4 p-4 rounded-xl border-2 border-amber-400 bg-amber-50/40 space-y-3 text-sm">
+                            <div>
+                                <span class="text-xs font-bold uppercase tracking-wider text-amber-700">Keputusan Ide Solusi Terpilih</span>
+                                <h4 id="rep-dec-ide" class="font-display font-bold text-lg text-slate-900 mt-0.5">-</h4>
+                            </div>
+                            <div class="grid sm:grid-cols-2 gap-3">
+                                <div>
+                                    <strong class="block text-xs text-slate-500 uppercase">Alasan Pemilihan</strong>
+                                    <p id="rep-dec-alasan" class="text-slate-800 whitespace-pre-line">-</p>
+                                </div>
+                                <div>
+                                    <strong class="block text-xs text-slate-500 uppercase">Masalah yang Diselesaikan</strong>
+                                    <p id="rep-dec-masalah" class="text-slate-800 whitespace-pre-line">-</p>
+                                </div>
+                                <div>
+                                    <strong class="block text-xs text-slate-500 uppercase">Manfaat yang Diharapkan</strong>
+                                    <p id="rep-dec-manfaat" class="text-slate-800 whitespace-pre-line">-</p>
+                                </div>
+                                <div>
+                                    <strong class="block text-xs text-slate-500 uppercase">Keterkaitan Perspektif Islam</strong>
+                                    <p id="rep-dec-islam" class="text-slate-800 whitespace-pre-line">-</p>
+                                </div>
+                            </div>
+                            <div class="pt-2 border-t border-amber-200/80">
+                                <strong class="block text-xs text-slate-500 uppercase">Gambaran Awal Solusi (Prototype)</strong>
+                                <p id="rep-dec-gambaran" class="text-slate-800 whitespace-pre-line">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Output Refleksi -->
+                    <div class="space-y-2 pt-2">
+                        <h3 class="font-display font-bold text-base text-blue-800 border-b border-slate-200 pb-1.5">5. REFLEKSI KELOMPOK</h3>
+                        <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                            <li><strong>1. Temuan paling penting:</strong> <span id="rep-ref-1">-</span></li>
+                            <li><strong>2. Pemahaman baru vs asumsi awal:</strong> <span id="rep-ref-2">-</span></li>
+                            <li><strong>3. Urgensi masalah yang dipilih:</strong> <span id="rep-ref-3">-</span></li>
+                            <li><strong>4. Pertimbangan pemilihan solusi:</strong> <span id="rep-ref-4">-</span></li>
+                            <li><strong>5. Hal yang perlu dipelajari untuk tahap Prototype:</strong> <span id="rep-ref-5">-</span></li>
+                        </ul>
+                    </div>
+
+                    <!-- Footer Next Step -->
+                    <div class="pt-4 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+                        <span>Tahap Proyek Selanjutnya: <strong>PROTOTYPE → TEST</strong></span>
+                        <span>Mata Kuliah Pendidikan Agama Islam</span>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- Bottom Wizard Navigation Controls -->
+        <div class="mt-8 flex items-center justify-between gap-4 no-print">
+            <button type="button" id="btn-prev" onclick="changeStep(-1)" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-all flex items-center gap-2 shadow-sm">
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                <span>Sebelumnya</span>
+            </button>
+
+            <div class="text-xs font-medium text-slate-500 hidden sm:block">
+                Langkah <span id="step-indicator-text" class="font-bold text-blue-700">1</span> dari 6
+            </div>
+
+            <button type="button" id="btn-next" onclick="changeStep(1)" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm transition-all flex items-center gap-2 shadow-md shadow-blue-600/20">
+                <span id="btn-next-text">Selanjutnya</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+    </main>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm no-print">
+        <i data-lucide="info" class="w-4 h-4 text-amber-400"></i>
+        <span id="toast-message">Pesan notifikasi</span>
+    </div>
+
+    <!-- Custom Reset Confirmation Modal -->
+    <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+            <div class="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mb-4">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-display font-bold text-lg text-slate-900 mb-2">Hapus Semua Data Lembar Kerja?</h3>
+            <p class="text-sm text-slate-600 mb-6">
+                Tindakan ini akan menghapus seluruh isian kelompok Anda yang tersimpan di browser ini dan mengembalikannya ke formulir kosong.
+            </p>
+            <div class="flex justify-end gap-3">
+                <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-semibold hover:bg-slate-50">
+                    Batal
+                </button>
+                <button type="button" onclick="confirmResetData()" class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-sm font-semibold">
+                    Ya, Hapus Data
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== STATE MANAGEMENT ====================
+        const STORAGE_KEY = 'pai_design_thinking_worksheet_v1';
+        let currentStep = 0;
+
+        const stepsMeta = [
+            { title: 'Identitas', subtitle: 'Kelompok & Tema' },
+            { title: '1. Explore', subtitle: 'Konsep DT' },
+            { title: '2. Analyze', subtitle: 'Olah Observasi' },
+            { title: '3. Define', subtitle: 'Rumusan Masalah' },
+            { title: '4. Ideate', subtitle: 'Ide Solusi' },
+            { title: '5. Selesai', subtitle: 'Refleksi & PDF' }
+        ];
+
+        function createDefaultState() {
+            return {
+                fields: {},
+                checks: {},
+                members: [
+                    { nim: '', name: '' },
+                    { nim: '', name: '' },
+                    { nim: '', name: '' }
+                ],
+                references: [
+                    { citation: '', url: '' },
+                    { citation: '', url: '' }
+                ],
+                observations: [
+                    { fact: '', need: '', problem: '' },
+                    { fact: '', need: '', problem: '' },
+                    { fact: '', need: '', problem: '' }
+                ],
+                ideas: [
+                    { title: '', desc: '', solves: '' },
+                    { title: '', desc: '', solves: '' },
+                    { title: '', desc: '', solves: '' }
+                ]
+            };
+        }
+
+        function normalizeState(raw) {
+            const base = createDefaultState();
+            if (!raw || typeof raw !== 'object') return base;
+            return {
+                fields: (raw.fields && typeof raw.fields === 'object') ? { ...raw.fields } : {},
+                checks: (raw.checks && typeof raw.checks === 'object') ? { ...raw.checks } : {},
+                members: Array.isArray(raw.members) && raw.members.length > 0
+                    ? raw.members.map(m => ({ nim: m?.nim || '', name: m?.name || '' }))
+                    : base.members,
+                references: Array.isArray(raw.references) && raw.references.length >= 2
+                    ? raw.references.map(r => ({ citation: r?.citation || '', url: r?.url || '' }))
+                    : base.references,
+                observations: Array.isArray(raw.observations) && raw.observations.length > 0
+                    ? raw.observations.map(o => ({ fact: o?.fact || '', need: o?.need || '', problem: o?.problem || '' }))
+                    : base.observations,
+                ideas: Array.isArray(raw.ideas) && raw.ideas.length >= 3
+                    ? raw.ideas.map(id => ({ title: id?.title || '', desc: id?.desc || '', solves: id?.solves || '' }))
+                    : base.ideas
+            };
+        }
+
+        let appState = createDefaultState();
+
+        // ==================== INITIALIZATION ====================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            initVirtualAssistant();
+            renderStepper();
+            renderAllDynamicLists();
+            populateStaticInputs();
+            updateProblemStatementPreview();
+            renderStepUI(0);
+            lucide.createIcons();
+        });
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    appState = normalizeState(JSON.parse(saved));
+                }
+            } catch (e) {
+                console.error('Gagal memuat data:', e);
+            }
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+                showSaveIndicator();
+                if (typeof window.syncToCloud === 'function') {
+                    window.syncToCloud();
+                }
+            } catch (e) {
+                console.error('Gagal menyimpan data:', e);
+            }
+        }
+
+        function showSaveIndicator(customLabel) {
+            const el = document.getElementById('save-status');
+            const txt = document.getElementById('save-status-text');
+            if (!el) return;
+            if (customLabel && txt) txt.textContent = customLabel;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        // ==================== STEPPER & NAVIGATION ====================
+        function renderStepper() {
+            const list = document.getElementById('stepper-list');
+            if (!list) return;
+            list.innerHTML = stepsMeta.map((step, idx) => {
+                const isActive = idx === currentStep;
+                const isCompleted = idx < currentStep;
+                
+                let badgeClass = 'bg-slate-100 text-slate-500 border-slate-200';
+                let textClass = 'text-slate-500';
+                
+                if (isActive) {
+                    badgeClass = 'bg-blue-600 text-white border-blue-600 ring-4 ring-blue-100';
+                    textClass = 'text-blue-700 font-bold';
+                } else if (isCompleted) {
+                    badgeClass = 'bg-amber-500 text-white border-amber-500';
+                    textClass = 'text-slate-800 font-semibold';
+                }
+
+                return `
+                    <li class="flex-1">
+                        <button type="button" onclick="goToStep(${idx})" aria-current="${isActive ? 'step' : 'false'}" class="w-full flex items-center gap-2.5 p-2 rounded-xl hover:bg-slate-50 transition-colors text-left group">
+                            <span class="w-8 h-8 rounded-full border flex items-center justify-center text-xs font-bold shrink-0 transition-all ${badgeClass}">
+                                ${isCompleted ? '<i data-lucide="check" class="w-4 h-4"></i>' : idx}
+                            </span>
+                            <div class="overflow-hidden">
+                                <span class="block text-xs sm:text-sm truncate ${textClass}">${step.title}</span>
+                                <span class="block text-[11px] text-slate-400 truncate">${step.subtitle}</span>
+                            </div>
+                        </button>
+                    </li>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        function renderStepUI(stepIndex) {
+            if (stepIndex < 0 || stepIndex >= stepsMeta.length) return;
+            currentStep = stepIndex;
+
+            document.querySelectorAll('.step-section').forEach((sec, idx) => {
+                sec.classList.toggle('hidden', idx !== currentStep);
+            });
+
+            const percent = ((currentStep + 1) / stepsMeta.length) * 100;
+            const progressEl = document.getElementById('progress-bar');
+            if (progressEl) progressEl.style.width = `${percent}%`;
+
+            const prevBtn = document.getElementById('btn-prev');
+            if (prevBtn) prevBtn.disabled = currentStep === 0;
+            const stepIndText = document.getElementById('step-indicator-text');
+            if (stepIndText) stepIndText.textContent = currentStep + 1;
+            
+            const nextBtn = document.getElementById('btn-next');
+            const nextText = document.getElementById('btn-next-text');
+            if (nextBtn && nextText) {
+                if (currentStep === stepsMeta.length - 1) {
+                    nextBtn.classList.add('hidden');
+                } else {
+                    nextBtn.classList.remove('hidden');
+                    nextText.textContent = currentStep === stepsMeta.length - 2 ? 'Lihat Laporan Akhir' : 'Selanjutnya';
+                }
+            }
+
+            if (currentStep === 4) {
+                const finalPs = appState.fields['define_statement_final'] || document.getElementById('ps-preview').textContent;
+                const reminderEl = document.getElementById('ideate-ps-reminder');
+                if (reminderEl) reminderEl.textContent = finalPs;
+            }
+            if (currentStep === 5) {
+                generateFinalReport();
+            }
+
+            renderStepper();
+            updateAssistantContent();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToStep(stepIndex) {
+            if (stepIndex < 0 || stepIndex >= stepsMeta.length) return;
+            if (stepIndex > currentStep) {
+                for (let s = currentStep; s < stepIndex; s++) {
+                    if (!validateStep(s)) {
+                        if (s !== currentStep) {
+                            renderStepUI(s);
+                            validateStep(s);
+                        }
+                        return;
+                    }
+                }
+            }
+            clearValidationHighlights();
+            renderStepUI(stepIndex);
+        }
+
+        function changeStep(delta) {
+            goToStep(currentStep + delta);
+        }
+
+        // ==================== INPUT BINDINGS ====================
+        function populateStaticInputs() {
+            document.querySelectorAll('[data-field]').forEach(el => {
+                const key = el.getAttribute('data-field');
+                if (appState.fields[key] !== undefined) {
+                    el.value = appState.fields[key];
+                }
+                el.addEventListener('input', (e) => {
+                    appState.fields[key] = e.target.value;
+                    saveState();
+                });
+            });
+
+            document.querySelectorAll('[data-check]').forEach(el => {
+                const key = el.getAttribute('data-check');
+                el.checked = !!appState.checks[key];
+                el.addEventListener('change', (e) => {
+                    appState.checks[key] = e.target.checked;
+                    saveState();
+                });
+            });
+        }
+
+        // ==================== DYNAMIC LISTS ====================
+        function renderAllDynamicLists() {
+            renderMembers();
+            renderReferences();
+            renderObservations();
+            renderIdeas();
+        }
+
+        // 1. Members
+        function renderMembers() {
+            const container = document.getElementById('members-container');
+            container.innerHTML = appState.members.map((m, i) => `
+                <div class="flex items-center gap-2">
+                    <span class="text-xs font-bold text-slate-400 w-5">${i + 1}.</span>
+                    <input type="text" value="${escapeHtml(m.nim)}" oninput="updateArrayItem('members', ${i}, 'nim', this.value)" placeholder="NIM" class="w-1/3 sm:w-40 px-3 py-2 rounded-xl border border-slate-300 focus:border-blue-600 outline-none text-sm">
+                    <input type="text" value="${escapeHtml(m.name)}" oninput="updateArrayItem('members', ${i}, 'name', this.value)" placeholder="Nama Lengkap Anggota ${i + 1}" class="flex-1 px-3 py-2 rounded-xl border border-slate-300 focus:border-blue-600 outline-none text-sm">
+                    ${appState.members.length > 1 ? `
+                        <button type="button" onclick="removeArrayItem('members', ${i}, renderMembers)" class="p-2 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50" title="Hapus">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+        function addMemberRow() {
+            appState.members.push({ nim: '', name: '' });
+            saveState();
+            renderMembers();
+        }
+
+        // 2. References (Min 2)
+        function renderReferences() {
+            const container = document.getElementById('references-container');
+            container.innerHTML = appState.references.map((ref, i) => `
+                <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row gap-3 items-start sm:items-center">
+                    <span class="px-2.5 py-1 rounded-md bg-blue-100 text-blue-800 font-bold text-xs shrink-0">Sumber #${i + 1}</span>
+                    <div class="flex-1 w-full grid sm:grid-cols-2 gap-2.5">
+                        <input type="text" value="${escapeHtml(ref.citation)}" oninput="updateArrayItem('references', ${i}, 'citation', this.value)" placeholder="Identitas sumber (Penulis, Tahun, Judul Buku/Jurnal)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 focus:border-blue-600 outline-none text-sm">
+                        <input type="url" value="${escapeHtml(ref.url)}" oninput="updateArrayItem('references', ${i}, 'url', this.value)" placeholder="Tautan / Link akses (https://...)" class="w-full px-3 py-2 rounded-lg bg-white border border-slate-300 focus:border-blue-600 outline-none text-sm">
+                    </div>
+                    ${appState.references.length > 2 ? `
+                        <button type="button" onclick="removeArrayItem('references', ${i}, renderReferences)" class="p-2 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50 self-end sm:self-center">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+        function addReferenceRow() {
+            appState.references.push({ citation: '', url: '' });
+            saveState();
+            renderReferences();
+        }
+
+        // 3. Observations
+        function renderObservations() {
+            const container = document.getElementById('observations-container');
+            container.innerHTML = appState.observations.map((obs, i) => `
+                <tr class="hover:bg-slate-50/60 align-top">
+                    <td class="p-2.5 text-center font-bold text-slate-500 pt-4">${i + 1}</td>
+                    <td class="p-2.5">
+                        <textarea rows="3" oninput="updateArrayItem('observations', ${i}, 'fact', this.value)" placeholder="Fakta lapangan / kutipan responden..." class="w-full p-2.5 rounded-lg border border-slate-300 focus:border-blue-600 outline-none text-sm">${escapeHtml(obs.fact)}</textarea>
+                    </td>
+                    <td class="p-2.5">
+                        <textarea rows="3" oninput="updateArrayItem('observations', ${i}, 'need', this.value)" placeholder="Kebutuhan objek observasi..." class="w-full p-2.5 rounded-lg border border-slate-300 focus:border-blue-600 outline-none text-sm">${escapeHtml(obs.need)}</textarea>
+                    </td>
+                    <td class="p-2.5">
+                        <textarea rows="3" oninput="updateArrayItem('observations', ${i}, 'problem', this.value)" placeholder="Persoalan yang muncul..." class="w-full p-2.5 rounded-lg border border-slate-300 focus:border-blue-600 outline-none text-sm">${escapeHtml(obs.problem)}</textarea>
+                    </td>
+                    <td class="p-2.5 text-center pt-3">
+                        ${appState.observations.length > 1 ? `
+                            <button type="button" onclick="removeArrayItem('observations', ${i}, renderObservations)" class="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        ` : '-'}
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+        function addObservationRow() {
+            appState.observations.push({ fact: '', need: '', problem: '' });
+            saveState();
+            renderObservations();
+        }
+
+        // 4. Ideas (Min 3)
+        function renderIdeas() {
+            const container = document.getElementById('ideas-container');
+            container.innerHTML = appState.ideas.map((idea, i) => `
+                <tr class="hover:bg-slate-50/60 align-top">
+                    <td class="p-2.5 text-center font-bold text-slate-500 pt-4">${i + 1}</td>
+                    <td class="p-2.5">
+                        <textarea rows="3" oninput="updateArrayItem('ideas', ${i}, 'title', this.value)" placeholder="Nama ide / bentuk media..." class="w-full p-2.5 rounded-lg border border-slate-300 focus:border-blue-600 outline-none text-sm font-medium">${escapeHtml(idea.title)}</textarea>
+                    </td>
+                    <td class="p-2.5">
+                        <textarea rows="3" oninput="updateArrayItem('ideas', ${i}, 'desc', this.value)" placeholder="Jelaskan konsep dan cara kerja solusi..." class="w-full p-2.5 rounded-lg border border-slate-300 focus:border-blue-600 outline-none text-sm">${escapeHtml(idea.desc)}</textarea>
+                    </td>
+                    <td class="p-2.5">
+                        <textarea rows="3" oninput="updateArrayItem('ideas', ${i}, 'solves', this.value)" placeholder="Masalah apa yang dijawab ide ini?" class="w-full p-2.5 rounded-lg border border-slate-300 focus:border-blue-600 outline-none text-sm">${escapeHtml(idea.solves)}</textarea>
+                    </td>
+                    <td class="p-2.5 text-center pt-3">
+                        ${appState.ideas.length > 3 ? `
+                            <button type="button" onclick="removeArrayItem('ideas', ${i}, renderIdeas)" class="p-1.5 text-slate-400 hover:text-red-600 rounded-lg hover:bg-red-50">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        ` : '<span class="text-[10px] text-slate-400">Wajib</span>'}
+                    </td>
+                </tr>
+            `).join('');
+            lucide.createIcons();
+        }
+        function addIdeaRow() {
+            appState.ideas.push({ title: '', desc: '', solves: '' });
+            saveState();
+            renderIdeas();
+        }
+
+        function updateArrayItem(arrayName, index, key, value) {
+            appState[arrayName][index][key] = value;
+            saveState();
+        }
+
+        function removeArrayItem(arrayName, index, renderFn) {
+            appState[arrayName].splice(index, 1);
+            saveState();
+            renderFn();
+        }
+
+        // ==================== PROBLEM STATEMENT BUILDER ====================
+        function updateProblemStatementPreview() {
+            const targetEl = document.getElementById('ps-target');
+            const needEl = document.getElementById('ps-need');
+            const insightEl = document.getElementById('ps-insight');
+            const previewEl = document.getElementById('ps-preview');
+            const finalBox = document.getElementById('ps-final');
+            if (!targetEl || !needEl || !insightEl || !previewEl || !finalBox) return;
+
+            const target = targetEl.value.trim() || '[Pengguna/kelompok sasaran]';
+            const need = needEl.value.trim() || '[kebutuhan]';
+            const insight = insightEl.value.trim() || '[alasan atau insight berdasarkan hasil observasi]';
+
+            const sentence = `${target} membutuhkan ${need} karena ${insight}.`;
+            previewEl.textContent = `"${sentence}"`;
+
+            if (!finalBox.dataset.manualEdited || finalBox.value.trim() === '') {
+                finalBox.value = sentence;
+                appState.fields['define_statement_final'] = sentence;
+                saveState();
+            }
+        }
+
+        document.getElementById('ps-final')?.addEventListener('input', function() {
+            this.dataset.manualEdited = 'true';
+        });
+
+        // ==================== FINAL REPORT GENERATION ====================
+        function generateFinalReport() {
+            const f = appState.fields;
+            const val = (k) => (f[k] && f[k].trim() !== '' ? f[k] : '-');
+
+            // Date
+            const now = new Date();
+            document.getElementById('rep-date').textContent = 'Dicetak pada: ' + now.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+            // Identitas
+            document.getElementById('rep-group').textContent = val('groupName');
+            document.getElementById('rep-class').textContent = val('className');
+            document.getElementById('rep-theme').textContent = val('projectTheme');
+
+            const validMembers = appState.members.filter(m => m.nim.trim() || m.name.trim());
+            document.getElementById('rep-members').innerHTML = validMembers.length
+                ? validMembers.map(m => `<li><strong>${escapeHtml(m.nim || '-')}</strong> — ${escapeHtml(m.name || '-')}</li>`).join('')
+                : '<li>Belum ada data anggota</li>';
+
+            // Explore
+            document.getElementById('rep-exp-pengertian').textContent = val('explore_pengertian');
+            document.getElementById('rep-exp-prinsip').textContent = val('explore_prinsip');
+            document.getElementById('rep-exp-hcd').textContent = val('explore_hcd');
+            document.getElementById('rep-exp-5tahap').textContent = val('explore_lima_tahap');
+            document.getElementById('rep-exp-penjelasan').textContent = val('explore_penjelasan_tahap');
+            document.getElementById('rep-exp-relevansi').textContent = val('explore_relevansi');
+
+            const validRefs = appState.references.filter(r => r.citation.trim() || r.url.trim());
+            document.getElementById('rep-references').innerHTML = validRefs.length
+                ? validRefs.map(r => `<li>${escapeHtml(r.citation)} ${r.url ? `(<a href="${escapeHtml(r.url)}" target="_blank" class="text-blue-600 underline">${escapeHtml(r.url)}</a>)` : ''}</li>`).join('')
+                : '<li>Belum ada referensi dicantumkan.</li>';
+
+            // Analyze Table
+            const validObs = appState.observations.filter(o => o.fact.trim() || o.need.trim() || o.problem.trim());
+            document.getElementById('rep-observations').innerHTML = validObs.length
+                ? validObs.map((o, idx) => `
+                    <tr>
+                        <td class="border border-slate-300 p-2 text-center">${idx + 1}</td>
+                        <td class="border border-slate-300 p-2 whitespace-pre-line">${escapeHtml(o.fact || '-')}</td>
+                        <td class="border border-slate-300 p-2 whitespace-pre-line">${escapeHtml(o.need || '-')}</td>
+                        <td class="border border-slate-300 p-2 whitespace-pre-line">${escapeHtml(o.problem || '-')}</td>
+                    </tr>
+                `).join('')
+                : '<tr><td colspan="4" class="border border-slate-300 p-3 text-center text-slate-400">Belum ada data observasi diisi.</td></tr>';
+
+            // Insight
+            document.getElementById('rep-ins-temuan').textContent = val('insight_temuan');
+            document.getElementById('rep-ins-pola').textContent = val('insight_pola');
+            document.getElementById('rep-ins-kebutuhan').textContent = val('insight_kebutuhan');
+            document.getElementById('rep-ins-inti').textContent = val('insight_inti');
+            document.getElementById('rep-ins-islam').textContent = val('insight_islam');
+
+            // Define
+            document.getElementById('rep-def-sasaran').textContent = val('define_sasaran');
+            document.getElementById('rep-def-masalah').textContent = val('define_masalah');
+            document.getElementById('rep-def-statement').textContent = val('define_statement_final');
+
+            // Ideate Table
+            const validIdeas = appState.ideas.filter(id => id.title.trim() || id.desc.trim() || id.solves.trim());
+            document.getElementById('rep-ideas').innerHTML = validIdeas.length
+                ? validIdeas.map((id, idx) => `
+                    <tr>
+                        <td class="border border-slate-300 p-2 text-center">${idx + 1}</td>
+                        <td class="border border-slate-300 p-2 font-semibold">${escapeHtml(id.title || '-')}</td>
+                        <td class="border border-slate-300 p-2 whitespace-pre-line">${escapeHtml(id.desc || '-')}</td>
+                        <td class="border border-slate-300 p-2 whitespace-pre-line">${escapeHtml(id.solves || '-')}</td>
+                    </tr>
+                `).join('')
+                : '<tr><td colspan="4" class="border border-slate-300 p-3 text-center text-slate-400">Belum ada alternatif ide diisi.</td></tr>';
+
+            // Decision
+            document.getElementById('rep-dec-ide').textContent = val('decision_ide');
+            document.getElementById('rep-dec-alasan').textContent = val('decision_alasan');
+            document.getElementById('rep-dec-masalah').textContent = val('decision_masalah');
+            document.getElementById('rep-dec-manfaat').textContent = val('decision_manfaat');
+            document.getElementById('rep-dec-islam').textContent = val('decision_islam');
+            document.getElementById('rep-dec-gambaran').textContent = val('decision_gambaran');
+
+            // Refleksi
+            document.getElementById('rep-ref-1').textContent = val('ref_1');
+            document.getElementById('rep-ref-2').textContent = val('ref_2');
+            document.getElementById('rep-ref-3').textContent = val('ref_3');
+            document.getElementById('rep-ref-4').textContent = val('ref_4');
+            document.getElementById('rep-ref-5').textContent = val('ref_5');
+        }
+
+        // ==================== UTILITIES ====================
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            content.classList.toggle('open');
+            if (icon) {
+                icon.style.transform = content.classList.contains('open') ? 'rotate(180deg)' : 'rotate(0deg)';
+            }
+        }
+
+        function copyReportText() {
+            const reportEl = document.getElementById('final-report-preview');
+            const range = document.createRange();
+            range.selectNode(reportEl);
+            window.getSelection().removeAllRanges();
+            window.getSelection().addRange(range);
+            try {
+                document.execCommand('copy');
+                showToast('Seluruh teks laporan berhasil disalin ke clipboard!');
+            } catch (err) {
+                showToast('Gagal menyalin teks.');
+            }
+            window.getSelection().removeAllRanges();
+        }
+
+        async function downloadDirectPDF() {
+            if (!validateStep(5)) return;
+
+            // Pastikan data laporan terbaru sudah ter-render
+            generateFinalReport();
+
+            const element = document.getElementById('final-report-preview');
+            const btn = document.getElementById('btn-download-pdf');
+            const btnText = document.getElementById('btn-download-pdf-text');
+
+            if (typeof html2pdf === 'undefined') {
+                showToast('Library PDF belum termuat. Mencoba mode cetak browser...');
+                window.print();
+                return;
+            }
+
+            // Buat nama file dinamis berdasarkan nama kelompok
+            const rawGroupName = (appState.fields['groupName'] || 'Kelompok_PAI').trim();
+            const safeGroupName = rawGroupName.replace(/[^a-zA-Z0-9_-]/g, '_');
+            const fileName = `Laporan_PAI_DesignThinking_${safeGroupName}.pdf`;
+
+            // Aktifkan tata letak PDF A4 standar agar konsisten baik dari HP maupun Laptop
+            document.body.classList.add('generating-pdf');
+
+            const originalText = btnText.textContent;
+            btn.disabled = true;
+            btn.classList.add('opacity-75', 'cursor-wait');
+            btnText.textContent = 'Memproses PDF...';
+            showToast('Sedang menyusun file PDF A4 yang rapi, mohon tunggu...');
+
+            const opt = {
+                margin:       [12, 12, 12, 12],
+                filename:     fileName,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { 
+                    scale: 2, 
+                    useCORS: true, 
+                    letterRendering: true,
+                    scrollY: 0,
+                    windowWidth: 1024
+                },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' },
+                pagebreak:    { mode: ['css', 'legacy'], before: '.page-break', avoid: ['tr', '.rounded-lg', '.rounded-xl'] }
+            };
+
+            try {
+                await html2pdf().set(opt).from(element).save();
+                showToast(`Berhasil mengunduh ${fileName}`);
+            } catch (error) {
+                console.error('Error generating PDF:', error);
+                showToast('Gagal membuat PDF otomatis. Silakan coba tombol Print.');
+            } finally {
+                document.body.classList.remove('generating-pdf');
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-wait');
+                btnText.textContent = originalText;
+            }
+        }
+
+        // ==================== VALIDASI & ASISTEN VIRTUAL ====================
+        const assistantGuides = [
+            {
+                step: 'Tahap 0: Identitas Kelompok & Tema',
+                summary: 'Pastikan identitas kelompok dan tema proyek PAI yang telah disetujui dosen tercatat dengan lengkap.',
+                tasks: [
+                    'Isi Nama/Nomor Kelompok dan Program Studi/Kelas.',
+                    'Tuliskan Tema Proyek PAI secara lengkap (tidak boleh diganti tanpa persetujuan dosen).',
+                    'Masukkan NIM dan Nama Lengkap seluruh anggota kelompok (minimal 1 anggota).'
+                ],
+                tip: 'Gunakan tombol "+ Tambah Anggota" jika anggota kelompok Anda lebih dari 3 orang.'
+            },
+            {
+                step: 'Tahap 1: EXPLORE — Konsep Design Thinking',
+                summary: 'Pahami pendekatan Design Thinking dari sumber kredibel menggunakan bahasa pemahaman kelompok sendiri.',
+                tasks: [
+                    'Lengkapi seluruh 6 komponen hasil diskusi (Pengertian, Prinsip, HCD, 5 Tahapan, Penjelasan Tahapan, dan Relevansi Tema).',
+                    'Cantumkan minimal 2 sumber referensi kredibel beserta tautan yang dapat diakses.'
+                ],
+                tip: 'Hindari menyalin definisi secara mentah; diskusikan inti maknanya bersama kelompok.'
+            },
+            {
+                step: 'Tahap 2: ANALYZE — Analisis Hasil Observasi',
+                summary: 'Olah fakta lapangan dan hasil wawancara menjadi pemahaman mendalam (insight) yang terhubung dengan nilai Islam.',
+                tasks: [
+                    'Isi minimal 1 baris lengkap pada Tabel Analisis Hasil Observasi (Fakta, Kebutuhan, dan Permasalahan).',
+                    'Lengkapi kelima komponen Perumusan Insight: Temuan Utama, Pola, Kebutuhan Utama, Insight Mendalam, dan Perspektif/Nilai Islam.'
+                ],
+                tip: 'Insight bukan sekadar ringkasan fakta, melainkan alasan tersembunyi di balik perilaku objek observasi.'
+            },
+            {
+                step: 'Tahap 3: DEFINE — Merumuskan Masalah Prioritas',
+                summary: 'Tetapkan satu masalah paling prioritas berbasis bukti observasi dan susun Problem Statement yang tajam.',
+                tasks: [
+                    'Centang minimal 3 kriteria pada daftar Validasi Pemilihan Masalah Prioritas.',
+                    'Isi Kelompok Sasaran, Masalah Utama, Kebutuhan Utama, dan Alasan/Insight Pendukung.',
+                    'Pastikan kalimat Problem Statement Final sudah tersusun dengan jelas.'
+                ],
+                tip: 'Gunakan format: "[Sasaran] membutuhkan [Kebutuhan] karena [Insight hasil observasi]."'
+            },
+            {
+                step: 'Tahap 4: IDEATE — Mengembangkan Ide Solusi',
+                summary: 'Eksplorasi beragam alternatif solusi kreatif sebelum menetapkan satu ide terbaik untuk dikembangkan.',
+                tasks: [
+                    'Isi minimal 3 alternatif ide solusi beserta deskripsi cara kerja dan masalah yang dijawab.',
+                    'Pilih 1 Ide Solusi Terpilih dan lengkapi alasan pemilihan, masalah yang diselesaikan, manfaat, perspektif Islam, serta gambaran awal Prototype.'
+                ],
+                tip: 'Pastikan ide terpilih realistis untuk diwujudkan oleh kelompok pada tahap Prototype berikutnya.'
+            },
+            {
+                step: 'Tahap 5: Refleksi & Laporan Akhir',
+                summary: 'Evaluasi proses diskusi kelompok Anda sebelum mengunduh dokumen laporan akhir dalam format PDF.',
+                tasks: [
+                    'Jawab kelima pertanyaan Refleksi Kelompok berdasarkan pengalaman diskusi nyata.',
+                    'Periksa kembali seluruh pratinjau laporan di bawah dan klik "Download PDF Langsung".'
+                ],
+                tip: 'Anda juga dapat menggunakan tombol "Salin Teks" atau "Print" sebagai cadangan dokumen.'
+            }
+        ];
+
+        function clearValidationHighlights() {
+            document.querySelectorAll('.validation-error-highlight').forEach(el => {
+                el.classList.remove('validation-error-highlight', 'border-red-500', 'ring-2', 'ring-red-200', 'bg-red-50/40');
+            });
+        }
+
+        function markFieldInvalid(el) {
+            if (!el) return;
+            el.classList.add('validation-error-highlight', 'border-red-500', 'ring-2', 'ring-red-200', 'bg-red-50/40');
+            const removeHighlight = () => {
+                el.classList.remove('validation-error-highlight', 'border-red-500', 'ring-2', 'ring-red-200', 'bg-red-50/40');
+            };
+            el.addEventListener('input', removeHighlight, { once: true });
+            el.addEventListener('change', removeHighlight, { once: true });
+        }
+
+        function validateStep(stepIndex) {
+            clearValidationHighlights();
+            let firstInvalidEl = null;
+            let errorMessage = '';
+
+            const flag = (el, msg) => {
+                if (!el) return;
+                markFieldInvalid(el);
+                if (!firstInvalidEl) {
+                    firstInvalidEl = el;
+                    errorMessage = msg;
+                }
+            };
+
+            const checkStaticFields = (fieldKeys, customMsg) => {
+                fieldKeys.forEach(key => {
+                    const el = document.querySelector(`[data-field="${key}"]`);
+                    if (el && !el.value.trim()) {
+                        flag(el, customMsg);
+                    }
+                });
+            };
+
+            if (stepIndex === 0) {
+                checkStaticFields(['groupName', 'className', 'projectTheme'], 'Lengkapi identitas kelompok, kelas, dan tema proyek terlebih dahulu.');
+                const memberRows = document.querySelectorAll('#members-container > div');
+                let hasValidMember = false;
+                appState.members.forEach((m, idx) => {
+                    if (m.nim.trim() && m.name.trim()) {
+                        hasValidMember = true;
+                    } else if (m.nim.trim() || m.name.trim()) {
+                        const rowInputs = memberRows[idx]?.querySelectorAll('input');
+                        if (!m.nim.trim()) flag(rowInputs?.[0], 'Lengkapi NIM dan Nama pada baris anggota yang terisi.');
+                        if (!m.name.trim()) flag(rowInputs?.[1], 'Lengkapi NIM dan Nama pada baris anggota yang terisi.');
+                    }
+                });
+                if (!hasValidMember && memberRows[0]) {
+                    const rowInputs = memberRows[0].querySelectorAll('input');
+                    flag(rowInputs[0], 'Isi minimal 1 anggota kelompok (NIM dan Nama Lengkap).');
+                    flag(rowInputs[1], 'Isi minimal 1 anggota kelompok (NIM dan Nama Lengkap).');
+                }
+            } else if (stepIndex === 1) {
+                checkStaticFields([
+                    'explore_pengertian', 'explore_prinsip', 'explore_hcd',
+                    'explore_lima_tahap', 'explore_penjelasan_tahap', 'explore_relevansi'
+                ], 'Lengkapi seluruh 6 komponen pemahaman Design Thinking.');
+
+                const refRows = document.querySelectorAll('#references-container > div');
+                for (let i = 0; i < 2; i++) {
+                    const ref = appState.references[i];
+                    const inputs = refRows[i]?.querySelectorAll('input');
+                    if (!ref || !ref.citation.trim()) {
+                        flag(inputs?.[0], 'Cantumkan minimal 2 sumber referensi kredibel beserta tautannya.');
+                    }
+                    if (!ref || !ref.url.trim()) {
+                        flag(inputs?.[1], 'Cantumkan minimal 2 sumber referensi kredibel beserta tautannya.');
+                    }
+                }
+            } else if (stepIndex === 2) {
+                const obsRows = document.querySelectorAll('#observations-container > tr');
+                let validObsCount = 0;
+                appState.observations.forEach((obs, idx) => {
+                    const areas = obsRows[idx]?.querySelectorAll('textarea');
+                    const anyFilled = obs.fact.trim() || obs.need.trim() || obs.problem.trim();
+                    const allFilled = obs.fact.trim() && obs.need.trim() && obs.problem.trim();
+                    if (allFilled) {
+                        validObsCount++;
+                    } else if (anyFilled) {
+                        if (!obs.fact.trim()) flag(areas?.[0], 'Lengkapi kolom Fakta, Kebutuhan, dan Permasalahan pada baris observasi.');
+                        if (!obs.need.trim()) flag(areas?.[1], 'Lengkapi kolom Fakta, Kebutuhan, dan Permasalahan pada baris observasi.');
+                        if (!obs.problem.trim()) flag(areas?.[2], 'Lengkapi kolom Fakta, Kebutuhan, dan Permasalahan pada baris observasi.');
+                    }
+                });
+                if (validObsCount === 0 && obsRows[0]) {
+                    const areas = obsRows[0].querySelectorAll('textarea');
+                    flag(areas[0], 'Isi minimal 1 baris lengkap pada Tabel Analisis Hasil Observasi.');
+                    flag(areas[1], 'Isi minimal 1 baris lengkap pada Tabel Analisis Hasil Observasi.');
+                    flag(areas[2], 'Isi minimal 1 baris lengkap pada Tabel Analisis Hasil Observasi.');
+                }
+
+                checkStaticFields([
+                    'insight_temuan', 'insight_pola', 'insight_kebutuhan', 'insight_inti', 'insight_islam'
+                ], 'Lengkapi seluruh bagian Perumusan Insight & Perspektif Nilai Islam.');
+            } else if (stepIndex === 3) {
+                const checkedCount = document.querySelectorAll('#step-3 [data-check]:checked').length;
+                if (checkedCount < 3) {
+                    const checklistBox = document.querySelector('#step-3 .bg-slate-50.border');
+                    flag(checklistBox, 'Centang minimal 3 kriteria validasi masalah prioritas.');
+                }
+                checkStaticFields([
+                    'define_sasaran', 'define_masalah', 'define_kebutuhan', 'define_insight', 'define_statement_final'
+                ], 'Lengkapi seluruh komponen penyusunan Problem Statement.');
+            } else if (stepIndex === 4) {
+                const ideaRows = document.querySelectorAll('#ideas-container > tr');
+                for (let i = 0; i < 3; i++) {
+                    const idea = appState.ideas[i];
+                    const areas = ideaRows[i]?.querySelectorAll('textarea');
+                    if (!idea || !idea.title.trim()) flag(areas?.[0], 'Lengkapi minimal 3 alternatif ide solusi beserta deskripsinya.');
+                    if (!idea || !idea.desc.trim()) flag(areas?.[1], 'Lengkapi minimal 3 alternatif ide solusi beserta deskripsinya.');
+                    if (!idea || !idea.solves.trim()) flag(areas?.[2], 'Lengkapi minimal 3 alternatif ide solusi beserta deskripsinya.');
+                }
+                checkStaticFields([
+                    'decision_ide', 'decision_alasan', 'decision_masalah',
+                    'decision_manfaat', 'decision_islam', 'decision_gambaran'
+                ], 'Lengkapi keputusan ide solusi terpilih beserta seluruh alasannya.');
+            } else if (stepIndex === 5) {
+                checkStaticFields(['ref_1', 'ref_2', 'ref_3', 'ref_4', 'ref_5'], 'Lengkapi seluruh 5 pertanyaan Refleksi Kelompok sebelum mengunduh PDF.');
+            }
+
+            if (firstInvalidEl) {
+                firstInvalidEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (typeof firstInvalidEl.focus === 'function') {
+                    firstInvalidEl.focus({ preventScroll: true });
+                }
+                showToast(errorMessage || 'Mohon lengkapi bagian wajib yang ditandai merah.');
+                return false;
+            }
+            return true;
+        }
+
+        // ==================== UI ASISTEN VIRTUAL (POP-UP PANDUAN) ====================
+        function initVirtualAssistant() {
+            if (document.getElementById('va-wrapper')) return;
+            const assistantHtml = `
+                <div id="va-wrapper" class="fixed bottom-5 left-5 z-40 no-print">
+                    <!-- Pop-up Panduan -->
+                    <div id="va-popup" role="dialog" aria-labelledby="va-step-badge" class="hidden mb-3 w-80 sm:w-96 bg-white rounded-2xl shadow-2xl border border-blue-200 overflow-hidden transition-all">
+                        <div class="bg-gradient-to-r from-blue-700 to-blue-600 px-4 py-3 text-white flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <span class="w-7 h-7 rounded-lg bg-amber-400 text-slate-950 flex items-center justify-center font-bold">
+                                    <i data-lucide="bot" class="w-4 h-4"></i>
+                                </span>
+                                <div>
+                                    <h4 class="font-display font-bold text-sm leading-tight">Asisten Panduan PAI</h4>
+                                    <span class="text-[11px] text-blue-100 block">Panduan Langkah demi Langkah</span>
+                                </div>
+                            </div>
+                            <button type="button" onclick="toggleVirtualAssistant(false)" class="p-1 rounded-lg hover:bg-white/15 text-white transition-colors" title="Tutup panduan" aria-label="Tutup panduan">
+                                <i data-lucide="x" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                        <div class="p-4 space-y-3 text-xs sm:text-sm text-slate-700 max-h-[60vh] overflow-y-auto">
+                            <div>
+                                <span id="va-step-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold text-[11px] mb-1">Tahap Aktif</span>
+                                <p id="va-step-summary" class="text-slate-600 text-xs leading-relaxed"></p>
+                            </div>
+                            <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80">
+                                <p class="font-bold text-slate-900 text-xs mb-1.5 flex items-center gap-1.5">
+                                    <i data-lucide="list-checks" class="w-3.5 h-3.5 text-blue-600"></i> Yang Harus Dikerjakan di Tahap Ini:
+                                </p>
+                                <ol id="va-step-tasks" class="list-decimal pl-4 space-y-1.5 text-xs text-slate-700"></ol>
+                            </div>
+                            <div class="bg-blue-50/70 p-2.5 rounded-xl border border-blue-100 text-xs text-blue-900 flex items-start gap-2">
+                                <i data-lucide="lightbulb" class="w-4 h-4 text-amber-500 shrink-0 mt-0.5"></i>
+                                <span id="va-step-tip"></span>
+                            </div>
+                        </div>
+                        <div class="px-4 py-2.5 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+                            <button type="button" onclick="if(validateStep(currentStep)){showToast('Semua input wajib pada tahap ini sudah lengkap!');}" class="text-xs font-semibold text-blue-700 hover:text-blue-800 flex items-center gap-1">
+                                <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Cek Kelengkapan Tahap Ini
+                            </button>
+                            <button type="button" onclick="toggleVirtualAssistant(false)" class="text-xs font-semibold text-slate-500 hover:text-slate-800">
+                                Mengerti
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Tombol Pemicu Melayang -->
+                    <button type="button" onclick="toggleVirtualAssistant()" aria-expanded="false" id="va-trigger-btn" class="flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-blue-700 hover:bg-blue-800 text-white shadow-lg shadow-blue-700/30 border border-blue-500 transition-all group">
+                        <span class="w-6 h-6 rounded-full bg-amber-400 text-slate-950 flex items-center justify-center">
+                            <i data-lucide="bot" class="w-3.5 h-3.5"></i>
+                        </span>
+                        <span class="text-xs font-bold tracking-wide">Panduan Tahap Ini</span>
+                    </button>
+                </div>
+            `;
+            document.body.insertAdjacentHTML('beforeend', assistantHtml);
+            updateAssistantContent();
+            lucide.createIcons();
+        }
+
+        function updateAssistantContent() {
+            const guide = assistantGuides[currentStep] || assistantGuides[0];
+            const badge = document.getElementById('va-step-badge');
+            const summary = document.getElementById('va-step-summary');
+            const tasks = document.getElementById('va-step-tasks');
+            const tip = document.getElementById('va-step-tip');
+            if (!badge) return;
+
+            badge.textContent = guide.step;
+            summary.textContent = guide.summary;
+            tasks.innerHTML = guide.tasks.map(t => `<li>${escapeHtml(t)}</li>`).join('');
+            tip.textContent = guide.tip;
+        }
+
+        function toggleVirtualAssistant(forceState) {
+            const popup = document.getElementById('va-popup');
+            const trigger = document.getElementById('va-trigger-btn');
+            if (!popup) return;
+            updateAssistantContent();
+            const willOpen = typeof forceState === 'boolean' ? forceState : popup.classList.contains('hidden');
+            popup.classList.toggle('hidden', !willOpen);
+            if (trigger) trigger.setAttribute('aria-expanded', String(willOpen));
+            lucide.createIcons();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        function openResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('reset-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function confirmResetData() {
+            localStorage.removeItem(STORAGE_KEY);
+            appState = createDefaultState();
+            clearValidationHighlights();
+            document.querySelectorAll('[data-field]').forEach(el => el.value = '');
+            document.querySelectorAll('[data-check]').forEach(el => el.checked = false);
+            const psFinal = document.getElementById('ps-final');
+            if (psFinal) delete psFinal.dataset.manualEdited;
+            renderAllDynamicLists();
+            updateProblemStatementPreview();
+            if (typeof window.syncToCloud === 'function') {
+                window.syncToCloud(true);
+            }
+            if (typeof window.disconnectCloudRoom === 'function') {
+                window.disconnectCloudRoom();
+            }
+            closeResetModal();
+            renderStepUI(0);
+            showToast('Data & koneksi ruang cloud berhasil direset.');
+        }
+
+        // ==================== OFFLINE JSON BACKUP & RESTORE ====================
+        function exportProjectJSON() {
+            try {
+                const rawGroup = (appState.fields['groupName'] || 'Kelompok_PAI').trim();
+                const safeGroup = rawGroup.replace(/[^a-zA-Z0-9_-]/g, '_');
+                const dateStamp = new Date().toISOString().slice(0, 10);
+                const fileName = `Proyek_PAI_DT_${safeGroup}_${dateStamp}.json`;
+
+                const backupPayload = {
+                    app: 'PAI_Design_Thinking_Worksheet',
+                    version: '1.0',
+                    exportedAt: new Date().toISOString(),
+                    data: appState
+                };
+
+                const blob = new Blob([JSON.stringify(backupPayload, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = fileName;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                showToast(`Cadangan proyek berhasil disimpan: ${fileName}`);
+            } catch (err) {
+                console.error('Gagal mengekspor JSON:', err);
+                showToast('Gagal menyimpan file cadangan proyek.');
+            }
+        }
+
+        function triggerImportJSON() {
+            const fileInput = document.getElementById('json-file-input');
+            if (fileInput) {
+                fileInput.value = '';
+                fileInput.click();
+            }
+        }
+
+        function handleImportJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    const rawData = (parsed && parsed.data && typeof parsed.data === 'object') ? parsed.data : parsed;
+
+                    if (!rawData || typeof rawData !== 'object' || (!rawData.fields && !rawData.members && !rawData.observations)) {
+                        showToast('Format file tidak valid. Pilih file .json hasil ekspor lembar kerja ini.');
+                        return;
+                    }
+
+                    appState = normalizeState(rawData);
+                    clearValidationHighlights();
+
+                    // Terapkan ke seluruh input statis & checkbox
+                    document.querySelectorAll('[data-field]').forEach(el => {
+                        const key = el.getAttribute('data-field');
+                        el.value = appState.fields[key] !== undefined ? appState.fields[key] : '';
+                    });
+                    document.querySelectorAll('[data-check]').forEach(el => {
+                        const key = el.getAttribute('data-check');
+                        el.checked = !!appState.checks[key];
+                    });
+
+                    const psFinal = document.getElementById('ps-final');
+                    if (psFinal && appState.fields['define_statement_final']) {
+                        psFinal.dataset.manualEdited = 'true';
+                    }
+
+                    renderAllDynamicLists();
+                    updateProblemStatementPreview();
+                    saveState();
+                    if (currentStep === 5) generateFinalReport();
+
+                    showToast(`Berhasil memuat proyek dari "${file.name}"!`);
+                } catch (err) {
+                    console.error('Gagal membaca file JSON:', err);
+                    showToast('File rusak atau bukan format JSON yang valid.');
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+    </script>
+
+    <!-- Firebase Cloud Real-Time Sync Module -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const ROOM_STORAGE_KEY = 'pai_dt_active_room_code';
+        let db = null;
+        let auth = null;
+        let currentUser = null;
+        let activeRoomCode = '';
+        let unsubscribeRoom = null;
+        let isApplyingRemoteUpdate = false;
+        let cloudSyncTimer = null;
+
+        async function initFirebaseCloud() {
+            try {
+                if (typeof __firebase_config === 'undefined') return;
+                const firebaseConfig = JSON.parse(__firebase_config);
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await signInWithCustomToken(auth, __initial_auth_token);
+                    currentUser = cred.user;
+                } else {
+                    const cred = await signInAnonymously(auth);
+                    currentUser = cred.user;
+                }
+
+                // Pulihkan kode kelompok terakhir jika pernah terhubung
+                const savedRoom = localStorage.getItem(ROOM_STORAGE_KEY);
+                if (savedRoom) {
+                    const input = document.getElementById('room-code-input');
+                    if (input) input.value = savedRoom;
+                    await subscribeToRoom(savedRoom, true);
+                }
+            } catch (err) {
+                console.error('Firebase init error:', err);
+            }
+        }
+
+        function normalizeRoomCode(raw) {
+            return String(raw || '')
+                .trim()
+                .toUpperCase()
+                .replace(/[^A-Z0-9_-]/g, '');
+        }
+
+        async function subscribeToRoom(rawCode, isAutoReconnect = false) {
+            const code = normalizeRoomCode(rawCode);
+            if (!code) {
+                showToast('Masukkan Kode Kelompok terlebih dahulu (contoh: PAI-B-KEL3).');
+                return;
+            }
+            if (!db || !currentUser) {
+                showToast('Layanan cloud sedang bersiap, coba beberapa detik lagi.');
+                return;
+            }
+
+            if (unsubscribeRoom) {
+                unsubscribeRoom();
+                unsubscribeRoom = null;
+            }
+
+            activeRoomCode = code;
+            localStorage.setItem(ROOM_STORAGE_KEY, code);
+
+            const inputEl = document.getElementById('room-code-input');
+            const btnEl = document.getElementById('btn-join-room');
+            const cloudIcon = document.getElementById('cloud-icon');
+            if (inputEl) inputEl.value = code;
+            if (btnEl) btnEl.textContent = 'Terhubung';
+            if (cloudIcon) cloudIcon.classList.add('text-emerald-600');
+
+            // Path wajib sesuai aturan: /artifacts/{appId}/public/data/{collectionName}/{documentId}
+            const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'pai_dt_rooms', code);
+
+            unsubscribeRoom = onSnapshot(roomDocRef, (snapshot) => {
+                if (snapshot.exists()) {
+                    const remoteData = snapshot.data();
+                    if (remoteData && remoteData.payload) {
+                        isApplyingRemoteUpdate = true;
+                        try {
+                            appState = normalizeState(JSON.parse(remoteData.payload));
+                            localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+                            // Perbarui input statis tanpa mengganggu elemen yang sedang diketik
+                            const activeEl = document.activeElement;
+                            document.querySelectorAll('[data-field]').forEach(el => {
+                                if (el !== activeEl) {
+                                    const k = el.getAttribute('data-field');
+                                    el.value = appState.fields[k] !== undefined ? appState.fields[k] : '';
+                                }
+                            });
+                            document.querySelectorAll('[data-check]').forEach(el => {
+                                const k = el.getAttribute('data-check');
+                                el.checked = !!appState.checks[k];
+                            });
+
+                            if (!activeEl || !activeEl.closest('#members-container')) renderMembers();
+                            if (!activeEl || !activeEl.closest('#references-container')) renderReferences();
+                            if (!activeEl || !activeEl.closest('#observations-container')) renderObservations();
+                            if (!activeEl || !activeEl.closest('#ideas-container')) renderIdeas();
+
+                            updateProblemStatementPreview();
+                            if (currentStep === 5) generateFinalReport();
+                            showSaveIndicator(`Cloud: ${code}`);
+                        } finally {
+                            isApplyingRemoteUpdate = false;
+                        }
+                    }
+                } else {
+                    // Jika ruang baru dibuat, langsung unggah data lokal saat ini ke cloud
+                    pushStateToCloud(true);
+                }
+            }, (error) => {
+                console.error('Firestore snapshot error:', error);
+                showToast('Gagal menyinkronkan data ruang kelompok.');
+            });
+
+            if (!isAutoReconnect) {
+                showToast(`Terhubung ke Ruang Kelompok "${code}". Semua anggota dapat mengisi bersama!`);
+            }
+        }
+
+        async function pushStateToCloud(immediate = false) {
+            if (!db || !currentUser || !activeRoomCode || isApplyingRemoteUpdate) return;
+
+            const executeWrite = async () => {
+                try {
+                    const roomDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'pai_dt_rooms', activeRoomCode);
+                    await setDoc(roomDocRef, {
+                        roomCode: activeRoomCode,
+                        payload: JSON.stringify(appState),
+                        updatedAt: Date.now(),
+                        updatedBy: currentUser.uid
+                    });
+                    showSaveIndicator(`Cloud: ${activeRoomCode}`);
+                } catch (err) {
+                    console.error('Gagal menyimpan ke cloud:', err);
+                }
+            };
+
+            clearTimeout(cloudSyncTimer);
+            if (immediate) {
+                await executeWrite();
+            } else {
+                cloudSyncTimer = setTimeout(executeWrite, 600);
+            }
+        }
+
+        window.connectCloudRoom = () => {
+            const val = document.getElementById('room-code-input')?.value;
+            subscribeToRoom(val, false);
+        };
+
+        window.syncToCloud = (immediate = false) => {
+            pushStateToCloud(immediate);
+        };
+
+        window.disconnectCloudRoom = () => {
+            if (unsubscribeRoom) {
+                unsubscribeRoom();
+                unsubscribeRoom = null;
+            }
+            activeRoomCode = '';
+            localStorage.removeItem(ROOM_STORAGE_KEY);
+            const inputEl = document.getElementById('room-code-input');
+            const btnEl = document.getElementById('btn-join-room');
+            const cloudIcon = document.getElementById('cloud-icon');
+            if (inputEl) inputEl.value = '';
+            if (btnEl) btnEl.textContent = 'Hubungkan';
+            if (cloudIcon) cloudIcon.classList.remove('text-emerald-600');
+            showSaveIndicator('Lokal Aktif');
+        };
+
+        initFirebaseCloud();
+    </script>
+</body>
+</html>
